@@ -66,3 +66,13 @@ def ibs_cbs(dados: Any) -> dict | None:
             pegar(grupo, "gCBS"), {"aliquota": decimal("pCBS"), "valor": decimal("vCBS")}
         ),
     }
+
+
+def sem_atributos(dados: Any) -> dict | None:
+    """Conteúdo de um grupo entregue como está no XML, sem os atributos (`@...`).
+
+    Usado para grupos de leiaute muito variável, como os modais do CT-e e do MDF-e.
+    """
+    if not isinstance(dados, dict):
+        return None
+    return {k: v for k, v in dados.items() if not k.startswith("@")}

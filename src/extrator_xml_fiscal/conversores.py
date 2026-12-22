@@ -1,4 +1,4 @@
-"""Conversão dos textos do XML para tipos Python (Decimal, datetime, date).
+"""Conversão dos textos do XML para tipos Python (Decimal, int, datetime, date).
 
 Os mapas dos extratores indicam a conversão de cada campo ao lado da tag:
 
@@ -34,6 +34,20 @@ def para_decimal(texto: str | None) -> Decimal | None:
     if not valor.is_finite():
         raise ValorInvalidoError(f"Número inválido: {texto!r}")
     return valor
+
+
+def para_inteiro(texto: str | None) -> int | None:
+    """Converte contagens e medidas inteiras (ex.: `qCTe`, tara em kg).
+
+    >>> para_inteiro("8000")
+    8000
+    """
+    if texto is None:
+        return None
+    try:
+        return int(texto.strip())
+    except (ValueError, AttributeError):
+        raise ValorInvalidoError(f"Número inteiro inválido: {texto!r}") from None
 
 
 def para_data_hora(texto: str | None) -> datetime | None:
@@ -81,6 +95,10 @@ class Campo:
 
 def decimal(tag: str) -> Campo:
     return Campo(tag, para_decimal)
+
+
+def inteiro(tag: str) -> Campo:
+    return Campo(tag, para_inteiro)
 
 
 def data_hora(tag: str) -> Campo:

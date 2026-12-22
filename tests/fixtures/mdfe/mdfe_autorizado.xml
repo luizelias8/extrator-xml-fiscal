@@ -42,6 +42,10 @@
         <rodo>
           <infANTT>
             <RNTRC>12345678</RNTRC>
+            <infContratante>
+              <xNome>INDUSTRIA FICTICIA LTDA</xNome>
+              <CNPJ>11222333000181</CNPJ>
+            </infContratante>
           </infANTT>
           <veicTracao>
             <cInt>001</cInt>
@@ -56,6 +60,15 @@
             <tpCar>02</tpCar>
             <UF>SP</UF>
           </veicTracao>
+          <veicReboque>
+            <cInt>R01</cInt>
+            <placa>XYZ9A87</placa>
+            <tara>6000</tara>
+            <capKG>25000</capKG>
+            <capM3>90</capM3>
+            <tpCar>02</tpCar>
+            <UF>SP</UF>
+          </veicReboque>
         </rodo>
       </infModal>
       <infDoc>
@@ -67,6 +80,19 @@
           </infCTe>
         </infMunDescarga>
       </infDoc>
+      <seg>
+        <infResp>
+          <respSeg>1</respSeg>
+          <CNPJ>77888999000181</CNPJ>
+        </infResp>
+        <infSeg>
+          <xSeg>SEGURADORA FICTICIA SA</xSeg>
+          <CNPJ>99888777000100</CNPJ>
+        </infSeg>
+        <nApol>APOLICE123</nApol>
+        <nAver>AVERB0001</nAver>
+        <nAver>AVERB0002</nAver>
+      </seg>
       <prodPred>
         <tpCarga>05</tpCarga>
         <xProd>MERCADORIAS DIVERSAS</xProd>
@@ -77,6 +103,12 @@
         <cUnid>01</cUnid>
         <qCarga>120.0000</qCarga>
       </tot>
+      <lacres>
+        <nLacre>LACRE001</nLacre>
+      </lacres>
+      <infAdic>
+        <infCpl>MDF-E EMITIDO EM AMBIENTE DE TESTES FICTICIO</infCpl>
+      </infAdic>
     </infMDFe>
     <infMDFeSupl>
       <qrCodMDFe><![CDATA[https://dfe-portal.svrs.rs.gov.br/mdfe/qrCode?chMDFe=35261277888999000181580010000000451456789019&tpAmb=1]]></qrCodMDFe>

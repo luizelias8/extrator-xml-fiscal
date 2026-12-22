@@ -3,7 +3,7 @@
 Todos os XMLs desta pasta são **sintéticos**: foram escritos à mão para os testes
 e não correspondem a documentos fiscais reais.
 
-- CNPJs (`11222333000181`, `44555666000181`, `77888999000181`) e CPF
+- CNPJs (`11222333000181`, `44555666000181`, `77888999000181`, `99888777000100`) e CPF
   (`12345678909`) são fictícios, com dígitos verificadores válidos.
 - As chaves de acesso têm DV válido, mas nunca foram autorizadas por nenhuma SEFAZ.
 - Assinaturas, digests e certificados são placeholders (base64 de textos como
@@ -22,7 +22,7 @@ e não correspondem a documentos fiscais reais.
 | `nfe/nfe_sem_protocolo.xml` | NF-e assinada sem `nfeProc` (raiz `NFe`), destinatário pessoa física |
 | `cte/cte_autorizado.xml` | CT-e modelo 57 rodoviário com protocolo |
 | `cte/cte_os_autorizado.xml` | CT-e OS modelo 67 (fretamento de passageiros) com protocolo |
-| `mdfe/mdfe_autorizado.xml` | MDF-e modelo 58 rodoviário com protocolo |
+| `mdfe/mdfe_autorizado.xml` | MDF-e modelo 58 rodoviário com protocolo, reboque, seguro e lacres |
 | `nfse/nfse_nacional.xml` | NFS-e do Padrão Nacional |
 | `eventos/evento_nfe_cancelamento.xml` | Cancelamento de NF-e (110111) |
 | `eventos/evento_nfe_carta_correcao.xml` | Carta de Correção de NF-e (110110) |

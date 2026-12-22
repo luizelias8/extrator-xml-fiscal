@@ -13,7 +13,13 @@ from typing import Any
 from extrator_xml_fiscal.conversores import data, data_hora, decimal, para_decimal
 from extrator_xml_fiscal.detector import TipoDocumento
 from extrator_xml_fiscal.extratores.base import Extrator, registrar
-from extrator_xml_fiscal.extratores.comum import ibs_cbs, imposto_com_grupo, opcional, participante
+from extrator_xml_fiscal.extratores.comum import (
+    ibs_cbs,
+    imposto_com_grupo,
+    opcional,
+    participante,
+    sem_atributos,
+)
 from extrator_xml_fiscal.utilitarios import mapear, pegar
 
 # --- Identificação (ide) -----------------------------------------------------
@@ -218,16 +224,6 @@ def _documentos(inf_doc: Any) -> dict | None:
     }
 
 
-def _dados_modal(inf_modal: Any) -> dict | None:
-    """Conteúdo de infModal (rodo, aereo, aquav, ferrov, duto, rodoOS...), sem renomear.
-
-    Cada modal tem um leiaute próprio; por ora ele é entregue como está no XML.
-    """
-    if not isinstance(inf_modal, dict):
-        return None
-    return {k: v for k, v in inf_modal.items() if not k.startswith("@")}
-
-
 @registrar
 class ExtratorCTe(Extrator):
     """Extrai CT-e e CT-e OS, com ou sem o envelope de protocolo."""
@@ -266,7 +262,8 @@ class ExtratorCTe(Extrator):
             "carga": _carga(pegar(norm, "infCarga")),
             "servico": _servico(pegar(norm, "infServico")),
             "documentos": _documentos(pegar(norm, "infDoc")),
-            "dados_modal": _dados_modal(pegar(norm, "infModal")),
+            # Cada modal (rodo, aereo, aquav, ferrov, duto, rodoOS) tem leiaute próprio.
+            "dados_modal": sem_atributos(pegar(norm, "infModal")),
             "ctes_complementados": [pegar(c, "chCTe") for c in pegar(inf, "infCteComp", padrao=[])],
             "observacoes": pegar(compl, "xObs"),
             "observacoes_contribuinte": [

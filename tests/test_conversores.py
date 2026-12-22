@@ -9,6 +9,7 @@ from extrator_xml_fiscal.conversores import (
     para_data,
     para_data_hora,
     para_decimal,
+    para_inteiro,
 )
 from extrator_xml_fiscal.erros import ValorInvalidoError
 from extrator_xml_fiscal.serializacao import para_json
@@ -31,6 +32,16 @@ def test_para_decimal_invalido(texto):
         para_decimal(texto)
 
 
+def test_para_inteiro():
+    assert para_inteiro(" 8000 ") == 8000
+
+
+@pytest.mark.parametrize("texto", ["8000.00", "abc", ""])
+def test_para_inteiro_invalido(texto):
+    with pytest.raises(ValorInvalidoError, match="Número inteiro inválido"):
+        para_inteiro(texto)
+
+
 def test_para_data_hora_com_fuso():
     assert para_data_hora("2026-12-01T10:00:00-03:00") == datetime(2026, 12, 1, 13, 0, tzinfo=UTC)
 
@@ -39,7 +50,7 @@ def test_para_data():
     assert para_data("2026-12-31") == date(2026, 12, 31)
 
 
-@pytest.mark.parametrize("conversor", [para_decimal, para_data_hora, para_data])
+@pytest.mark.parametrize("conversor", [para_decimal, para_inteiro, para_data_hora, para_data])
 def test_conversores_aceitam_none(conversor):
     assert conversor(None) is None
 
