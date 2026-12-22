@@ -122,6 +122,31 @@ SERVICO = {
     "codigo_interno": "cIntContrib",
 }
 
+COMERCIO_EXTERIOR = {
+    "modo_prestacao": "mdPrestacao",
+    "vinculo": "vincPrest",
+    "moeda": "tpMoeda",
+    "valor_servico_moeda": decimal("vServMoeda"),
+    "apoio_comex_prestador": "mecAFComexP",
+    "apoio_comex_tomador": "mecAFComexT",
+    "movimentacao_temporaria_bens": "movTempBens",
+    "numero_di": "nDI",
+    "numero_re": "nRE",
+    "compartilhar_mdic": "mdic",
+}
+
+OBRA = {"inscricao_imobiliaria": "inscImobFisc", "codigo": "cObra"}
+
+ATIVIDADE_EVENTO = {
+    "descricao": "xNome",
+    "data_inicio": data("dtIni"),
+    "data_fim": data("dtFim"),
+    "identificacao": "idAtvEvt",
+}
+
+# Endereço da obra e do evento: CEP ou endereço no exterior, sem município.
+ENDERECO_OBRA_EVENTO = {"cep": "CEP", **ENDERECO_DPS}
+
 ISSQN = {
     "tributacao": "tribISSQN",
     "retencao": "tpRetISSQN",
@@ -178,14 +203,45 @@ def _pessoa(dados: Any, *, com_regime: bool = False) -> dict | None:
     return resultado
 
 
+def _endereco_obra_evento(endereco: Any) -> dict | None:
+    if endereco is None:
+        return None
+    return {
+        **mapear(endereco, ENDERECO_OBRA_EVENTO),
+        "exterior": opcional(pegar(endereco, "endExt"), ENDERECO_EXTERIOR),
+    }
+
+
+def _com_endereco(dados: Any, mapa: dict) -> dict | None:
+    """Obra ou atividade de evento: campos do mapa mais o endereço (`end`)."""
+    if dados is None:
+        return None
+    return {**mapear(dados, mapa), "endereco": _endereco_obra_evento(pegar(dados, "end"))}
+
+
+def _pedido(info: Any) -> dict | None:
+    numero = pegar(info, "xPed")
+    itens = pegar(info, "gItemPed", "xItemPed", padrao=[])
+    if numero is None and not itens:
+        return None
+    return {"numero": numero, "itens": itens}
+
+
 def _servico(serv: Any) -> dict | None:
     if serv is None:
         return None
+    info = pegar(serv, "infoCompl")
     return {
         "codigo_municipio_prestacao": pegar(serv, "locPrest", "cLocPrestacao"),
         "codigo_pais_prestacao": pegar(serv, "locPrest", "cPaisPrestacao"),
         **mapear(pegar(serv, "cServ"), SERVICO),
-        "informacoes_complementares": pegar(serv, "infoCompl", "xInfComp"),
+        "comercio_exterior": opcional(pegar(serv, "comExt"), COMERCIO_EXTERIOR),
+        "obra": _com_endereco(pegar(serv, "obra"), OBRA),
+        "atividade_evento": _com_endereco(pegar(serv, "atvEvento"), ATIVIDADE_EVENTO),
+        "documento_tecnico": pegar(info, "idDocTec"),
+        "documento_referencia": pegar(info, "docRef"),
+        "pedido": _pedido(info),
+        "informacoes_complementares": pegar(info, "xInfComp"),
     }
 
 
@@ -244,6 +300,7 @@ class ExtratorNFSe(Extrator):
     """Extrai NFS-e do Padrão Nacional."""
 
     tipos = (TipoDocumento.NFSE,)
+    force_list = ("xItemPed",)
 
     def extrair(self, dados: dict[str, Any]) -> dict[str, Any]:
         nfse = pegar(dados, "NFSe")

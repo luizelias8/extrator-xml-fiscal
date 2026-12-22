@@ -94,7 +94,91 @@ def test_servico(nfse):
         "descricao": "DESENVOLVIMENTO DE MODULO DE INTEGRACAO FISCAL - SERVICO FICTICIO",
         "codigo_nbs": "115013000",
         "codigo_interno": None,
+        "comercio_exterior": {
+            "modo_prestacao": "1",
+            "vinculo": "0",
+            "moeda": "220",
+            "valor_servico_moeda": Decimal("200.00"),
+            "apoio_comex_prestador": "01",
+            "apoio_comex_tomador": "01",
+            "movimentacao_temporaria_bens": "1",
+            "numero_di": "2600000001",
+            "numero_re": "260000000001",
+            "compartilhar_mdic": "0",
+        },
+        "obra": {
+            "inscricao_imobiliaria": "000111222",
+            "codigo": None,
+            "endereco": {
+                "cep": "01001000",
+                "logradouro": "RUA DA OBRA FICTICIA",
+                "numero": "500",
+                "complemento": "LOTE 2",
+                "bairro": "CENTRO",
+                "exterior": None,
+            },
+        },
+        "atividade_evento": None,
+        "documento_tecnico": "ART-FICTICIA-1",
+        "documento_referencia": "DOC-REF-FICTICIO",
+        "pedido": {"numero": "PEDIDO-123", "itens": ["ITEM-1", "ITEM-2"]},
         "informacoes_complementares": "CONTRATO FICTICIO 123/2026",
+    }
+
+
+def _servico_de(fixture_xml, trecho_serv: str) -> dict:
+    """Extrai o serviço da fixture trocando o conteúdo depois de `cServ`."""
+    xml = fixture_xml("nfse/nfse_nacional.xml").read_text(encoding="utf-8")
+    inicio = xml.index("</cServ>") + len("</cServ>")
+    fim = xml.index("</serv>")
+    return extrair(xml[:inicio] + trecho_serv + xml[fim:])["servico"]
+
+
+def test_servico_atividade_evento_e_um_item_de_pedido(fixture_xml):
+    servico = _servico_de(
+        fixture_xml,
+        """<atvEvento><xNome>FEIRA FICTICIA</xNome><dtIni>2026-12-01</dtIni>
+        <dtFim>2026-12-03</dtFim><idAtvEvt>EVT-1</idAtvEvt></atvEvento>
+        <infoCompl><gItemPed><xItemPed>UNICO</xItemPed></gItemPed></infoCompl>""",
+    )
+    assert servico["atividade_evento"] == {
+        "descricao": "FEIRA FICTICIA",
+        "data_inicio": date(2026, 12, 1),
+        "data_fim": date(2026, 12, 3),
+        "identificacao": "EVT-1",
+        "endereco": None,
+    }
+    # Um único item continua sendo lista; pedido sem número fica com None.
+    assert servico["pedido"] == {"numero": None, "itens": ["UNICO"]}
+    assert servico["obra"] is None
+    assert servico["comercio_exterior"] is None
+
+
+def test_servico_sem_grupos_opcionais(fixture_xml):
+    servico = _servico_de(fixture_xml, "")
+    for campo in ("comercio_exterior", "obra", "atividade_evento", "pedido"):
+        assert servico[campo] is None
+    assert servico["informacoes_complementares"] is None
+
+
+def test_obra_com_codigo_e_endereco_no_exterior(fixture_xml):
+    servico = _servico_de(
+        fixture_xml,
+        """<obra><cObra>OBRA-9</cObra></obra>
+        <atvEvento><xNome>CONGRESSO</xNome><dtIni>2026-12-01</dtIni><dtFim>2026-12-01</dtFim>
+        <end><endExt><cEndPost>10001</cEndPost><xCidade>NEW YORK</xCidade>
+        <xEstProvReg>NY</xEstProvReg></endExt><xLgr>5TH AVENUE</xLgr><nro>1</nro>
+        <xBairro>MANHATTAN</xBairro></end></atvEvento>""",
+    )
+    assert servico["obra"] == {"inscricao_imobiliaria": None, "codigo": "OBRA-9", "endereco": None}
+    endereco = servico["atividade_evento"]["endereco"]
+    assert endereco["cep"] is None
+    assert endereco["logradouro"] == "5TH AVENUE"
+    assert endereco["exterior"] == {
+        "codigo_pais": None,
+        "codigo_postal": "10001",
+        "cidade": "NEW YORK",
+        "estado": "NY",
     }
 
 

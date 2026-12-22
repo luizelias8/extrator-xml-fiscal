@@ -79,7 +79,36 @@
             <xDescServ>DESENVOLVIMENTO DE MODULO DE INTEGRACAO FISCAL - SERVICO FICTICIO</xDescServ>
             <cNBS>115013000</cNBS>
           </cServ>
+          <comExt>
+            <mdPrestacao>1</mdPrestacao>
+            <vincPrest>0</vincPrest>
+            <tpMoeda>220</tpMoeda>
+            <vServMoeda>200.00</vServMoeda>
+            <mecAFComexP>01</mecAFComexP>
+            <mecAFComexT>01</mecAFComexT>
+            <movTempBens>1</movTempBens>
+            <nDI>2600000001</nDI>
+            <nRE>260000000001</nRE>
+            <mdic>0</mdic>
+          </comExt>
+          <obra>
+            <inscImobFisc>000111222</inscImobFisc>
+            <end>
+              <CEP>01001000</CEP>
+              <xLgr>RUA DA OBRA FICTICIA</xLgr>
+              <nro>500</nro>
+              <xCpl>LOTE 2</xCpl>
+              <xBairro>CENTRO</xBairro>
+            </end>
+          </obra>
           <infoCompl>
+            <idDocTec>ART-FICTICIA-1</idDocTec>
+            <docRef>DOC-REF-FICTICIO</docRef>
+            <xPed>PEDIDO-123</xPed>
+            <gItemPed>
+              <xItemPed>ITEM-1</xItemPed>
+              <xItemPed>ITEM-2</xItemPed>
+            </gItemPed>
             <xInfComp>CONTRATO FICTICIO 123/2026</xInfComp>
           </infoCompl>
         </serv>

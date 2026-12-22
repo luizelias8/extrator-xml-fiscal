@@ -23,7 +23,7 @@ e não correspondem a documentos fiscais reais.
 | `cte/cte_autorizado.xml` | CT-e modelo 57 rodoviário com protocolo |
 | `cte/cte_os_autorizado.xml` | CT-e OS modelo 67 (fretamento de passageiros) com protocolo |
 | `mdfe/mdfe_autorizado.xml` | MDF-e modelo 58 rodoviário com protocolo, reboque, seguro e lacres |
-| `nfse/nfse_nacional.xml` | NFS-e do Padrão Nacional, com PIS/COFINS e IRRF retido |
+| `nfse/nfse_nacional.xml` | NFS-e do Padrão Nacional, com PIS/COFINS, IRRF retido, comércio exterior, obra e pedido |
 | `eventos/evento_nfe_cancelamento.xml` | Cancelamento de NF-e (110111) |
 | `eventos/evento_nfe_carta_correcao.xml` | Carta de Correção de NF-e (110110) |
 | `eventos/evento_nfe_ciencia_operacao.xml` | Ciência da Operação, manifestação do destinatário (210210) |
