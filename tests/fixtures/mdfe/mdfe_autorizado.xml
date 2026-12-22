@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mdfeProc xmlns="http://www.portalfiscal.inf.br/mdfe" versao="3.00">
+  <MDFe>
+    <infMDFe Id="MDFe35261277888999000181580010000000451456789019" versao="3.00">
+      <ide>
+        <cUF>35</cUF>
+        <tpAmb>1</tpAmb>
+        <tpEmit>1</tpEmit>
+        <mod>58</mod>
+        <serie>1</serie>
+        <nMDF>45</nMDF>
+        <cMDF>45678901</cMDF>
+        <cDV>9</cDV>
+        <modal>1</modal>
+        <dhEmi>2026-12-01T12:00:00-03:00</dhEmi>
+        <tpEmis>1</tpEmis>
+        <procEmi>0</procEmi>
+        <verProc>TMS FICTICIO 4.0</verProc>
+        <UFIni>SP</UFIni>
+        <UFFim>MG</UFFim>
+        <infMunCarrega>
+          <cMunCarrega>3550308</cMunCarrega>
+          <xMunCarrega>SAO PAULO</xMunCarrega>
+        </infMunCarrega>
+        <dhIniViagem>2026-12-01T13:00:00-03:00</dhIniViagem>
+      </ide>
+      <emit>
+        <CNPJ>77888999000181</CNPJ>
+        <IE>222222222222</IE>
+        <xNome>TRANSPORTADORA FICTICIA LTDA</xNome>
+        <enderEmit>
+          <xLgr>RODOVIA DOS TESTES</xLgr>
+          <nro>KM 10</nro>
+          <xBairro>ZONA INDUSTRIAL</xBairro>
+          <cMun>3550308</cMun>
+          <xMun>SAO PAULO</xMun>
+          <CEP>05000000</CEP>
+          <UF>SP</UF>
+        </enderEmit>
+      </emit>
+      <infModal versaoModal="3.00">
+        <rodo>
+          <infANTT>
+            <RNTRC>12345678</RNTRC>
+          </infANTT>
+          <veicTracao>
+            <cInt>001</cInt>
+            <placa>ABC1D23</placa>
+            <tara>8000</tara>
+            <capKG>14000</capKG>
+            <condutor>
+              <xNome>JOSE DA SILVA FICTICIO</xNome>
+              <CPF>12345678909</CPF>
+            </condutor>
+            <tpRod>02</tpRod>
+            <tpCar>02</tpCar>
+            <UF>SP</UF>
+          </veicTracao>
+        </rodo>
+      </infModal>
+      <infDoc>
+        <infMunDescarga>
+          <cMunDescarga>3106200</cMunDescarga>
+          <xMunDescarga>BELO HORIZONTE</xMunDescarga>
+          <infCTe>
+            <chCTe>35261277888999000181570010000008901345678907</chCTe>
+          </infCTe>
+        </infMunDescarga>
+      </infDoc>
+      <prodPred>
+        <tpCarga>05</tpCarga>
+        <xProd>MERCADORIAS DIVERSAS</xProd>
+      </prodPred>
+      <tot>
+        <qCTe>1</qCTe>
+        <vCarga>500.00</vCarga>
+        <cUnid>01</cUnid>
+        <qCarga>120.0000</qCarga>
+      </tot>
+    </infMDFe>
+    <infMDFeSupl>
+      <qrCodMDFe><![CDATA[https://dfe-portal.svrs.rs.gov.br/mdfe/qrCode?chMDFe=35261277888999000181580010000000451456789019&tpAmb=1]]></qrCodMDFe>
+    </infMDFeSupl>
+    <Signature xmlns="http://www.w3.org/2000/09/xmldsig#">
+      <SignedInfo>
+        <Reference URI="#MDFe35261277888999000181580010000000451456789019">
+          <DigestValue>RklDVElDSU8tRElHRVNULU1ERkU=</DigestValue>
+        </Reference>
+      </SignedInfo>
+      <SignatureValue>RklDVElDSU8tQVNTSU5BVFVSQQ==</SignatureValue>
+    </Signature>
+  </MDFe>
+  <protMDFe versao="3.00">
+    <infProt>
+      <tpAmb>1</tpAmb>
+      <verAplic>RS20261201</verAplic>
+      <chMDFe>35261277888999000181580010000000451456789019</chMDFe>
+      <dhRecbto>2026-12-01T12:00:04-03:00</dhRecbto>
+      <nProt>935260000000200</nProt>
+      <digVal>RklDVElDSU8tRElHRVNULU1ERkU=</digVal>
+      <cStat>100</cStat>
+      <xMotivo>Autorizado o uso do MDF-e</xMotivo>
+    </infProt>
+  </protMDFe>
+</mdfeProc>

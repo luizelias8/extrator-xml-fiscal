@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<NFSe xmlns="http://www.sped.fazenda.gov.br/nfse" versao="1.00">
+  <infNFSe Id="NFS35503082211222333000181000000000007726121234567899">
+    <xLocEmi>SAO PAULO</xLocEmi>
+    <xLocPrestacao>SAO PAULO</xLocPrestacao>
+    <nNFSe>77</nNFSe>
+    <cLocIncid>3550308</cLocIncid>
+    <xLocIncid>SAO PAULO</xLocIncid>
+    <xTribNac>Elaboracao de programas de computadores, inclusive de jogos eletronicos.</xTribNac>
+    <verAplic>SefinNac_1.0</verAplic>
+    <ambGer>2</ambGer>
+    <tpEmis>1</tpEmis>
+    <procEmi>1</procEmi>
+    <cStat>100</cStat>
+    <dhProc>2026-12-05T16:20:00-03:00</dhProc>
+    <nDFSe>900001</nDFSe>
+    <emit>
+      <CNPJ>11222333000181</CNPJ>
+      <IM>12345678</IM>
+      <xNome>EMPRESA FICTICIA COMERCIO LTDA</xNome>
+      <enderNac>
+        <xLgr>RUA DOS TESTES</xLgr>
+        <nro>100</nro>
+        <xBairro>CENTRO</xBairro>
+        <cMun>3550308</cMun>
+        <UF>SP</UF>
+        <CEP>01001000</CEP>
+      </enderNac>
+      <fone>1130000000</fone>
+      <email>fiscal@empresa.example</email>
+    </emit>
+    <valores>
+      <vBC>1000.00</vBC>
+      <pAliqAplic>2.00</pAliqAplic>
+      <vISSQN>20.00</vISSQN>
+      <vTotalRet>0.00</vTotalRet>
+      <vLiq>1000.00</vLiq>
+    </valores>
+    <DPS versao="1.00">
+      <infDPS Id="DPS355030821122233300018100001000000000000077">
+        <tpAmb>1</tpAmb>
+        <dhEmi>2026-12-05T16:19:30-03:00</dhEmi>
+        <verAplic>EMISSOR FICTICIO 1.0</verAplic>
+        <serie>1</serie>
+        <nDPS>77</nDPS>
+        <dCompet>2026-12-05</dCompet>
+        <tpEmit>1</tpEmit>
+        <cLocEmi>3550308</cLocEmi>
+        <prest>
+          <CNPJ>11222333000181</CNPJ>
+          <IM>12345678</IM>
+          <regTrib>
+            <opSimpNac>1</opSimpNac>
+            <regEspTrib>0</regEspTrib>
+          </regTrib>
+        </prest>
+        <toma>
+          <CNPJ>44555666000181</CNPJ>
+          <xNome>CLIENTE FICTICIO INDUSTRIA SA</xNome>
+          <end>
+            <endNac>
+              <cMun>3106200</cMun>
+              <CEP>30000000</CEP>
+            </endNac>
+            <xLgr>AVENIDA EXEMPLO</xLgr>
+            <nro>2000</nro>
+            <xBairro>DISTRITO INDUSTRIAL</xBairro>
+          </end>
+          <email>compras@cliente.example</email>
+        </toma>
+        <serv>
+          <locPrest>
+            <cLocPrestacao>3550308</cLocPrestacao>
+          </locPrest>
+          <cServ>
+            <cTribNac>010101</cTribNac>
+            <xDescServ>DESENVOLVIMENTO DE MODULO DE INTEGRACAO FISCAL - SERVICO FICTICIO</xDescServ>
+          </cServ>
+        </serv>
+        <valores>
+          <vServPrest>
+            <vServ>1000.00</vServ>
+          </vServPrest>
+          <trib>
+            <tribMun>
+              <tribISSQN>1</tribISSQN>
+              <tpRetISSQN>1</tpRetISSQN>
+            </tribMun>
+            <totTrib>
+              <indTotTrib>0</indTotTrib>
+            </totTrib>
+          </trib>
+        </valores>
+      </infDPS>
+    </DPS>
+  </infNFSe>
+  <Signature xmlns="http://www.w3.org/2000/09/xmldsig#">
+    <SignedInfo>
+      <Reference URI="#NFS35503082211222333000181000000000007726121234567899">
+        <DigestValue>RklDVElDSU8tRElHRVNULU5GU0U=</DigestValue>
+      </Reference>
+    </SignedInfo>
+    <SignatureValue>RklDVElDSU8tQVNTSU5BVFVSQQ==</SignatureValue>
+  </Signature>
+</NFSe>

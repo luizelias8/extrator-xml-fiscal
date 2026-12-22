@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<procEventoCTe xmlns="http://www.portalfiscal.inf.br/cte" versao="4.00">
+  <eventoCTe versao="4.00">
+    <infEvento Id="ID11011135261277888999000181570010000008901345678907001">
+      <cOrgao>35</cOrgao>
+      <tpAmb>1</tpAmb>
+      <CNPJ>77888999000181</CNPJ>
+      <chCTe>35261277888999000181570010000008901345678907</chCTe>
+      <dhEvento>2026-12-01T14:00:00-03:00</dhEvento>
+      <tpEvento>110111</tpEvento>
+      <nSeqEvento>1</nSeqEvento>
+      <detEvento versaoEvento="4.00">
+        <evCancCTe>
+          <descEvento>Cancelamento</descEvento>
+          <nProt>135260000000100</nProt>
+          <xJust>PRESTACAO NAO REALIZADA POR DESISTENCIA DO REMETENTE</xJust>
+        </evCancCTe>
+      </detEvento>
+    </infEvento>
+    <Signature xmlns="http://www.w3.org/2000/09/xmldsig#">
+      <SignedInfo>
+        <Reference URI="#ID11011135261277888999000181570010000008901345678907001">
+          <DigestValue>RklDVElDSU8tRElHRVNULUNBTkNDVEU=</DigestValue>
+        </Reference>
+      </SignedInfo>
+      <SignatureValue>RklDVElDSU8tQVNTSU5BVFVSQQ==</SignatureValue>
+    </Signature>
+  </eventoCTe>
+  <retEventoCTe versao="4.00">
+    <infEvento>
+      <tpAmb>1</tpAmb>
+      <verAplic>SP-CTe-4.00</verAplic>
+      <cOrgao>35</cOrgao>
+      <cStat>135</cStat>
+      <xMotivo>Evento registrado e vinculado ao CT-e</xMotivo>
+      <chCTe>35261277888999000181570010000008901345678907</chCTe>
+      <tpEvento>110111</tpEvento>
+      <xEvento>Cancelamento</xEvento>
+      <nSeqEvento>1</nSeqEvento>
+      <dhRegEvento>2026-12-01T14:00:03-03:00</dhRegEvento>
+      <nProt>135260000000101</nProt>
+    </infEvento>
+  </retEventoCTe>
+</procEventoCTe>

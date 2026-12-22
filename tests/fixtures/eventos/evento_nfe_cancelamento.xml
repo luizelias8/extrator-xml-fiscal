@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<procEventoNFe xmlns="http://www.portalfiscal.inf.br/nfe" versao="1.00">
+  <evento versao="1.00">
+    <infEvento Id="ID1101113526121122233300018155001000001234112345678401">
+      <cOrgao>35</cOrgao>
+      <tpAmb>1</tpAmb>
+      <CNPJ>11222333000181</CNPJ>
+      <chNFe>35261211222333000181550010000012341123456784</chNFe>
+      <dhEvento>2026-12-01T15:00:00-03:00</dhEvento>
+      <tpEvento>110111</tpEvento>
+      <nSeqEvento>1</nSeqEvento>
+      <verEvento>1.00</verEvento>
+      <detEvento versao="1.00">
+        <descEvento>Cancelamento</descEvento>
+        <nProt>135260000000001</nProt>
+        <xJust>PEDIDO CANCELADO PELO CLIENTE ANTES DO ENVIO DA MERCADORIA</xJust>
+      </detEvento>
+    </infEvento>
+    <Signature xmlns="http://www.w3.org/2000/09/xmldsig#">
+      <SignedInfo>
+        <Reference URI="#ID1101113526121122233300018155001000001234112345678401">
+          <DigestValue>RklDVElDSU8tRElHRVNULUNBTkM=</DigestValue>
+        </Reference>
+      </SignedInfo>
+      <SignatureValue>RklDVElDSU8tQVNTSU5BVFVSQQ==</SignatureValue>
+    </Signature>
+  </evento>
+  <retEvento versao="1.00">
+    <infEvento>
+      <tpAmb>1</tpAmb>
+      <verAplic>SP_EVENTOS_PL_100</verAplic>
+      <cOrgao>35</cOrgao>
+      <cStat>135</cStat>
+      <xMotivo>Evento registrado e vinculado a NF-e</xMotivo>
+      <chNFe>35261211222333000181550010000012341123456784</chNFe>
+      <tpEvento>110111</tpEvento>
+      <xEvento>Cancelamento registrado</xEvento>
+      <nSeqEvento>1</nSeqEvento>
+      <CNPJDest>44555666000181</CNPJDest>
+      <dhRegEvento>2026-12-01T15:00:03-03:00</dhRegEvento>
+      <nProt>135260000000010</nProt>
+    </infEvento>
+  </retEvento>
+</procEventoNFe>

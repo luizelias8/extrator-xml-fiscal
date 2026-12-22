@@ -1,0 +1,161 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<cteProc xmlns="http://www.portalfiscal.inf.br/cte" versao="4.00">
+  <CTe>
+    <infCte Id="CTe35261277888999000181570010000008901345678907" versao="4.00">
+      <ide>
+        <cUF>35</cUF>
+        <cCT>34567890</cCT>
+        <CFOP>6353</CFOP>
+        <natOp>PRESTACAO DE SERVICO DE TRANSPORTE</natOp>
+        <mod>57</mod>
+        <serie>1</serie>
+        <nCT>890</nCT>
+        <dhEmi>2026-12-01T11:30:00-03:00</dhEmi>
+        <tpImp>1</tpImp>
+        <tpEmis>1</tpEmis>
+        <cDV>7</cDV>
+        <tpAmb>1</tpAmb>
+        <tpCTe>0</tpCTe>
+        <procEmi>0</procEmi>
+        <verProc>TMS FICTICIO 4.0</verProc>
+        <cMunEnv>3550308</cMunEnv>
+        <xMunEnv>SAO PAULO</xMunEnv>
+        <UFEnv>SP</UFEnv>
+        <modal>01</modal>
+        <tpServ>0</tpServ>
+        <cMunIni>3550308</cMunIni>
+        <xMunIni>SAO PAULO</xMunIni>
+        <UFIni>SP</UFIni>
+        <cMunFim>3106200</cMunFim>
+        <xMunFim>BELO HORIZONTE</xMunFim>
+        <UFFim>MG</UFFim>
+        <retira>1</retira>
+        <indIEToma>1</indIEToma>
+        <toma3>
+          <toma>0</toma>
+        </toma3>
+      </ide>
+      <compl>
+        <xObs>DOCUMENTO FICTICIO GERADO PARA TESTES</xObs>
+      </compl>
+      <emit>
+        <CNPJ>77888999000181</CNPJ>
+        <IE>222222222222</IE>
+        <xNome>TRANSPORTADORA FICTICIA LTDA</xNome>
+        <enderEmit>
+          <xLgr>RODOVIA DOS TESTES</xLgr>
+          <nro>KM 10</nro>
+          <xBairro>ZONA INDUSTRIAL</xBairro>
+          <cMun>3550308</cMun>
+          <xMun>SAO PAULO</xMun>
+          <CEP>05000000</CEP>
+          <UF>SP</UF>
+        </enderEmit>
+        <CRT>3</CRT>
+      </emit>
+      <rem>
+        <CNPJ>11222333000181</CNPJ>
+        <IE>111111111111</IE>
+        <xNome>EMPRESA FICTICIA COMERCIO LTDA</xNome>
+        <enderReme>
+          <xLgr>RUA DOS TESTES</xLgr>
+          <nro>100</nro>
+          <xBairro>CENTRO</xBairro>
+          <cMun>3550308</cMun>
+          <xMun>SAO PAULO</xMun>
+          <CEP>01001000</CEP>
+          <UF>SP</UF>
+          <cPais>1058</cPais>
+          <xPais>BRASIL</xPais>
+        </enderReme>
+      </rem>
+      <dest>
+        <CNPJ>44555666000181</CNPJ>
+        <IE>0010000000000</IE>
+        <xNome>CLIENTE FICTICIO INDUSTRIA SA</xNome>
+        <enderDest>
+          <xLgr>AVENIDA EXEMPLO</xLgr>
+          <nro>2000</nro>
+          <xBairro>DISTRITO INDUSTRIAL</xBairro>
+          <cMun>3106200</cMun>
+          <xMun>BELO HORIZONTE</xMun>
+          <CEP>30000000</CEP>
+          <UF>MG</UF>
+          <cPais>1058</cPais>
+          <xPais>BRASIL</xPais>
+        </enderDest>
+      </dest>
+      <vPrest>
+        <vTPrest>350.00</vTPrest>
+        <vRec>350.00</vRec>
+        <Comp>
+          <xNome>FRETE PESO</xNome>
+          <vComp>300.00</vComp>
+        </Comp>
+        <Comp>
+          <xNome>PEDAGIO</xNome>
+          <vComp>50.00</vComp>
+        </Comp>
+      </vPrest>
+      <imp>
+        <ICMS>
+          <ICMS00>
+            <CST>00</CST>
+            <vBC>350.00</vBC>
+            <pICMS>12.00</pICMS>
+            <vICMS>42.00</vICMS>
+          </ICMS00>
+        </ICMS>
+      </imp>
+      <infCTeNorm>
+        <infCarga>
+          <vCarga>500.00</vCarga>
+          <proPred>MERCADORIAS DIVERSAS</proPred>
+          <infQ>
+            <cUnid>01</cUnid>
+            <tpMed>PESO BRUTO</tpMed>
+            <qCarga>120.0000</qCarga>
+          </infQ>
+          <infQ>
+            <cUnid>03</cUnid>
+            <tpMed>VOLUMES</tpMed>
+            <qCarga>12.0000</qCarga>
+          </infQ>
+        </infCarga>
+        <infDoc>
+          <infNFe>
+            <chave>35261211222333000181550010000012341123456784</chave>
+          </infNFe>
+        </infDoc>
+        <infModal versaoModal="4.00">
+          <rodo>
+            <RNTRC>12345678</RNTRC>
+          </rodo>
+        </infModal>
+      </infCTeNorm>
+    </infCte>
+    <infCTeSupl>
+      <qrCodCTe><![CDATA[https://dfe-portal.svrs.rs.gov.br/cte/qrCode?chCTe=35261277888999000181570010000008901345678907&tpAmb=1]]></qrCodCTe>
+    </infCTeSupl>
+    <Signature xmlns="http://www.w3.org/2000/09/xmldsig#">
+      <SignedInfo>
+        <Reference URI="#CTe35261277888999000181570010000008901345678907">
+          <DigestValue>RklDVElDSU8tRElHRVNULUNURQ==</DigestValue>
+        </Reference>
+      </SignedInfo>
+      <SignatureValue>RklDVElDSU8tQVNTSU5BVFVSQQ==</SignatureValue>
+    </Signature>
+  </CTe>
+  <protCTe versao="4.00">
+    <infProt>
+      <tpAmb>1</tpAmb>
+      <verAplic>SP-CTe-4.00</verAplic>
+      <chCTe>35261277888999000181570010000008901345678907</chCTe>
+      <dhRecbto>2026-12-01T11:30:04-03:00</dhRecbto>
+      <nProt>135260000000100</nProt>
+      <digVal>RklDVElDSU8tRElHRVNULUNURQ==</digVal>
+      <cStat>100</cStat>
+      <xMotivo>Autorizado o uso do CT-e</xMotivo>
+    </infProt>
+  </protCTe>
+</cteProc>

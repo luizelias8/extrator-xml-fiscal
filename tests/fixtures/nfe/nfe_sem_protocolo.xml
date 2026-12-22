@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<NFe xmlns="http://www.portalfiscal.inf.br/nfe">
+  <infNFe Id="NFe35261211222333000181550010000012351234567891" versao="4.00">
+    <ide>
+      <cUF>35</cUF>
+      <cNF>23456789</cNF>
+      <natOp>REMESSA PARA CONSERTO</natOp>
+      <mod>55</mod>
+      <serie>1</serie>
+      <nNF>1235</nNF>
+      <dhEmi>2026-12-03T09:15:00-03:00</dhEmi>
+      <tpNF>1</tpNF>
+      <idDest>1</idDest>
+      <cMunFG>3550308</cMunFG>
+      <tpImp>1</tpImp>
+      <tpEmis>1</tpEmis>
+      <cDV>1</cDV>
+      <tpAmb>1</tpAmb>
+      <finNFe>1</finNFe>
+      <indFinal>0</indFinal>
+      <indPres>9</indPres>
+      <procEmi>0</procEmi>
+      <verProc>EMISSOR FICTICIO 1.0</verProc>
+    </ide>
+    <emit>
+      <CNPJ>11222333000181</CNPJ>
+      <xNome>EMPRESA FICTICIA COMERCIO LTDA</xNome>
+      <enderEmit>
+        <xLgr>RUA DOS TESTES</xLgr>
+        <nro>100</nro>
+        <xBairro>CENTRO</xBairro>
+        <cMun>3550308</cMun>
+        <xMun>SAO PAULO</xMun>
+        <UF>SP</UF>
+        <CEP>01001000</CEP>
+      </enderEmit>
+      <IE>111111111111</IE>
+      <CRT>3</CRT>
+    </emit>
+    <dest>
+      <CPF>12345678909</CPF>
+      <xNome>FULANO DE TAL FICTICIO</xNome>
+      <enderDest>
+        <xLgr>RUA EXEMPLO</xLgr>
+        <nro>50</nro>
+        <xBairro>VILA TESTE</xBairro>
+        <cMun>3550308</cMun>
+        <xMun>SAO PAULO</xMun>
+        <UF>SP</UF>
+        <CEP>02002000</CEP>
+      </enderDest>
+      <indIEDest>9</indIEDest>
+    </dest>
+    <det nItem="1">
+      <prod>
+        <cProd>P050</cProd>
+        <cEAN>SEM GTIN</cEAN>
+        <xProd>FURADEIRA DE IMPACTO</xProd>
+        <NCM>84672100</NCM>
+        <CFOP>5915</CFOP>
+        <uCom>UN</uCom>
+        <qCom>1.0000</qCom>
+        <vUnCom>300.0000000000</vUnCom>
+        <vProd>300.00</vProd>
+        <cEANTrib>SEM GTIN</cEANTrib>
+        <uTrib>UN</uTrib>
+        <qTrib>1.0000</qTrib>
+        <vUnTrib>300.0000000000</vUnTrib>
+        <indTot>1</indTot>
+      </prod>
+      <imposto>
+        <ICMS>
+          <ICMS40>
+            <orig>0</orig>
+            <CST>41</CST>
+          </ICMS40>
+        </ICMS>
+        <PIS>
+          <PISNT>
+            <CST>08</CST>
+          </PISNT>
+        </PIS>
+        <COFINS>
+          <COFINSNT>
+            <CST>08</CST>
+          </COFINSNT>
+        </COFINS>
+      </imposto>
+    </det>
+    <total>
+      <ICMSTot>
+        <vBC>0.00</vBC>
+        <vICMS>0.00</vICMS>
+        <vProd>300.00</vProd>
+        <vFrete>0.00</vFrete>
+        <vDesc>0.00</vDesc>
+        <vPIS>0.00</vPIS>
+        <vCOFINS>0.00</vCOFINS>
+        <vNF>300.00</vNF>
+      </ICMSTot>
+    </total>
+    <transp>
+      <modFrete>9</modFrete>
+    </transp>
+    <pag>
+      <detPag>
+        <tPag>90</tPag>
+        <vPag>0.00</vPag>
+      </detPag>
+    </pag>
+  </infNFe>
+  <Signature xmlns="http://www.w3.org/2000/09/xmldsig#">
+    <SignedInfo>
+      <Reference URI="#NFe35261211222333000181550010000012351234567891">
+        <DigestValue>RklDVElDSU8tRElHRVNULU5GRTI=</DigestValue>
+      </Reference>
+    </SignedInfo>
+    <SignatureValue>RklDVElDSU8tQVNTSU5BVFVSQQ==</SignatureValue>
+  </Signature>
+</NFe>
