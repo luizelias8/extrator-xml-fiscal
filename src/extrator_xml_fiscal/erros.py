@@ -7,3 +7,7 @@ class ErroExtratorXML(Exception):
 
 class XMLInvalidoError(ErroExtratorXML):
     """O conteúdo não é um XML bem formado ou não pôde ser lido."""
+
+
+class TipoNaoSuportadoError(ErroExtratorXML):
+    """O XML é válido, mas não é um tipo de documento fiscal suportado."""

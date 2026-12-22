@@ -1,0 +1,61 @@
+import pytest
+
+from extrator_xml_fiscal.detector import TipoDocumento, detectar_tipo
+from extrator_xml_fiscal.erros import TipoNaoSuportadoError
+from extrator_xml_fiscal.leitor import ler_xml
+
+
+@pytest.mark.parametrize(
+    ("fixture", "tipo"),
+    [
+        ("nfe/nfe_autorizada.xml", TipoDocumento.NFE),
+        ("nfe/nfce_autorizada.xml", TipoDocumento.NFCE),
+        ("nfe/nfe_sem_protocolo.xml", TipoDocumento.NFE),
+        ("cte/cte_autorizado.xml", TipoDocumento.CTE),
+        ("mdfe/mdfe_autorizado.xml", TipoDocumento.MDFE),
+        ("nfse/nfse_nacional.xml", TipoDocumento.NFSE),
+        ("eventos/evento_nfe_cancelamento.xml", TipoDocumento.EVENTO_NFE),
+        ("eventos/evento_nfe_carta_correcao.xml", TipoDocumento.EVENTO_NFE),
+        ("eventos/evento_nfe_ciencia_operacao.xml", TipoDocumento.EVENTO_NFE),
+        ("eventos/evento_cte_cancelamento.xml", TipoDocumento.EVENTO_CTE),
+    ],
+)
+def test_detecta_tipo_das_fixtures(fixture_xml, fixture, tipo):
+    assert detectar_tipo(ler_xml(fixture_xml(fixture))) is tipo
+
+
+@pytest.mark.parametrize(
+    ("xml", "tipo"),
+    [
+        ("<NFe><infNFe><ide><mod>65</mod></ide></infNFe></NFe>", TipoDocumento.NFCE),
+        ("<cteOSProc><CTeOS/></cteOSProc>", TipoDocumento.CTE_OS),
+        ("<CTe><infCte/></CTe>", TipoDocumento.CTE),
+        ("<MDFe><infMDFe/></MDFe>", TipoDocumento.MDFE),
+        ("<eventoCTe><infEvento/></eventoCTe>", TipoDocumento.EVENTO_CTE),
+        ("<procEventoMDFe><eventoMDFe/></procEventoMDFe>", TipoDocumento.EVENTO_MDFE),
+        ("<evento><infEvento><chNFe>1</chNFe></infEvento></evento>", TipoDocumento.EVENTO_NFE),
+    ],
+)
+def test_detecta_variacoes_de_raiz(xml, tipo):
+    assert detectar_tipo(ler_xml(xml)) is tipo
+
+
+def test_tipo_documento_serializa_como_texto():
+    assert TipoDocumento.NFCE == "NFCe"
+    assert f"{TipoDocumento.EVENTO_NFE}" == "EventoNFe"
+
+
+@pytest.mark.parametrize(
+    ("dados", "mensagem"),
+    [
+        ({"enviNFe": {}}, "raiz <enviNFe>"),
+        ({"nfeProc": {"NFe": {"infNFe": {"ide": {"mod": "99"}}}}}, "Modelo de NF-e"),
+        ({"NFe": None}, "Modelo de NF-e"),
+        ({"evento": {"infEvento": {}}}, "chNFe"),
+        ({}, "única raiz"),
+        ({"a": 1, "b": 2}, "única raiz"),
+    ],
+)
+def test_tipos_nao_suportados(dados, mensagem):
+    with pytest.raises(TipoNaoSuportadoError, match=mensagem):
+        detectar_tipo(dados)

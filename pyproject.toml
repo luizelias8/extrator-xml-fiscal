@@ -25,7 +25,8 @@ dev = [
 ]
 
 [tool.pytest.ini_options]
-testpaths = ["tests"]
+testpaths = ["src", "tests"]
+addopts = "--doctest-modules"
 
 [tool.ruff]
 line-length = 100
