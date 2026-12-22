@@ -143,6 +143,37 @@
             </totTrib>
           </trib>
         </valores>
+        <IBSCBS>
+          <finNFSe>0</finNFSe>
+          <indFinal>0</indFinal>
+          <cIndOp>100301</cIndOp>
+          <indDest>0</indDest>
+          <valores>
+            <gReeRepRes>
+              <documentos>
+                <dFeNacional>
+                  <tipoChaveDFe>1</tipoChaveDFe>
+                  <xTipoChaveDFe>NFS-e</xTipoChaveDFe>
+                  <chaveDFe>1234567890</chaveDFe>
+                </dFeNacional>
+                <fornec>
+                  <CNPJ>44555666000181</CNPJ>
+                  <xNome>FORNECEDOR FICTICIO LTDA</xNome>
+                </fornec>
+                <dtEmiDoc>2026-11-20</dtEmiDoc>
+                <dtCompDoc>2026-11-01</dtCompDoc>
+                <tpReeRepRes>01</tpReeRepRes>
+                <vlrReeRepRes>150.00</vlrReeRepRes>
+              </documentos>
+            </gReeRepRes>
+            <trib>
+              <gIBSCBS>
+                <CST>000</CST>
+                <cClassTrib>000001</cClassTrib>
+              </gIBSCBS>
+            </trib>
+          </valores>
+        </IBSCBS>
       </infDPS>
     </DPS>
   </infNFSe>

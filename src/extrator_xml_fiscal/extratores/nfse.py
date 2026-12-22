@@ -302,12 +302,91 @@ def _valores_dps(valores: Any) -> dict | None:
     }
 
 
-def _ibs_cbs(inf_nfse: Any, inf_dps: Any) -> dict | None:
-    """Grupos IBSCBS da Reforma Tributária, entregues como estão no XML.
+# --- IBS/CBS (Reforma Tributária) -------------------------------------------
 
-    O leiaute da NFS-e para IBS/CBS ainda está mudando; por isso não é renomeado.
-    """
-    declarado = sem_atributos(pegar(inf_dps, "IBSCBS"))
+IBS_CBS_DECLARADO = {
+    "finalidade": "finNFSe",
+    "consumidor_final": "indFinal",
+    "codigo_operacao": "cIndOp",
+    "tipo_operacao": "tpOper",
+    "tipo_ente_governamental": "tpEnteGov",
+    "indicador_destinatario": "indDest",
+}
+
+# Documento de um reembolso ou repasse: DF-e nacional (pela chave) ou outro
+# documento. Só os campos presentes aparecem, com o grupo do XML em `grupo`.
+DOCUMENTO_REEMBOLSO = {
+    "tipo_chave": "tipoChaveDFe",
+    "descricao_tipo_chave": "xTipoChaveDFe",
+    "chave": "chaveDFe",
+    "codigo_municipio": "cMunDocFiscal",
+    "numero": "nDocFiscal",
+    "descricao": "xDocFiscal",
+    "numero_documento": "nDoc",
+    "descricao_documento": "xDoc",
+}
+
+FORNECEDOR = {
+    "cnpj": "CNPJ",
+    "cpf": "CPF",
+    "nif": "NIF",
+    "motivo_sem_nif": "cNaoNIF",
+    "nome": "xNome",
+}
+
+REEMBOLSO = {
+    "tipo": "tpReeRepRes",
+    "descricao_tipo": "xTpReeRepRes",
+    "valor": decimal("vlrReeRepRes"),
+    "data_emissao": data("dtEmiDoc"),
+    "data_competencia": data("dtCompDoc"),
+}
+
+_GRUPOS_DOCUMENTO_REEMBOLSO = ("dFeNacional", "docFiscalOutro", "docOutro")
+
+
+def _reembolso(documentos: dict) -> dict:
+    """Um documento de reembolso, repasse ou ressarcimento (gReeRepRes)."""
+    grupo = next((g for g in _GRUPOS_DOCUMENTO_REEMBOLSO if g in documentos), None)
+    return {
+        **mapear(documentos, REEMBOLSO),
+        "fornecedor": opcional(pegar(documentos, "fornec"), FORNECEDOR),
+        "documento": None
+        if grupo is None
+        else {
+            "grupo": grupo,
+            **mapear(documentos[grupo], DOCUMENTO_REEMBOLSO, omitir_ausentes=True),
+        },
+    }
+
+
+def _ibs_cbs_declarado(dados: Any) -> dict | None:
+    """IBSCBS da DPS: o que o prestador declarou."""
+    if dados is None:
+        return None
+    trib = pegar(dados, "valores", "trib", "gIBSCBS")
+    imovel = pegar(dados, "imovel")
+    return {
+        **mapear(dados, IBS_CBS_DECLARADO),
+        "cst": pegar(trib, "CST"),
+        "classificacao_tributaria": pegar(trib, "cClassTrib"),
+        "destinatario": _pessoa(pegar(dados, "dest")),
+        "imovel": None
+        if imovel is None
+        else {
+            "cib": pegar(imovel, "cCIB"),
+            "endereco": _endereco_obra_evento(pegar(imovel, "end")),
+        },
+        "reembolsos": [
+            _reembolso(doc)
+            for doc in pegar(dados, "valores", "gReeRepRes", "documentos", padrao=[])
+        ],
+    }
+
+
+def _ibs_cbs(inf_nfse: Any, inf_dps: Any) -> dict | None:
+    """Grupos IBSCBS: o declarado na DPS e o calculado pela Sefin Nacional."""
+    declarado = _ibs_cbs_declarado(pegar(inf_dps, "IBSCBS"))
     calculado = sem_atributos(pegar(inf_nfse, "IBSCBS"))
     if declarado is None and calculado is None:
         return None
@@ -319,7 +398,7 @@ class ExtratorNFSe(Extrator):
     """Extrai NFS-e do Padrão Nacional."""
 
     tipos = (TipoDocumento.NFSE,)
-    force_list = ("xItemPed",)
+    force_list = ("xItemPed", "documentos")
 
     def extrair(self, dados: dict[str, Any]) -> dict[str, Any]:
         nfse = pegar(dados, "NFSe")

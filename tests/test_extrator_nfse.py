@@ -206,7 +206,6 @@ def test_tributacao(nfse):
     assert valores["federais"]["irrf"] == Decimal("15.00")
     assert valores["federais"]["csll"] is None
     assert valores["tributos_aproximados"]["nao_informados"] == "0"
-    assert nfse["ibs_cbs"] is None
 
 
 def test_tomador_no_exterior_e_intermediario():
@@ -264,9 +263,71 @@ def test_substituicao_descontos_e_tributos_aproximados():
     }
 
 
-def test_ibs_cbs_fica_bruto():
-    nfse = extrair(_nfse(dps="<IBSCBS><cClassTrib>000001</cClassTrib></IBSCBS>"))
-    assert nfse["ibs_cbs"] == {"declarado": {"cClassTrib": "000001"}, "calculado": None}
+def test_ibs_cbs_declarado(nfse):
+    assert nfse["ibs_cbs"]["declarado"] == {
+        "finalidade": "0",
+        "consumidor_final": "0",
+        "codigo_operacao": "100301",
+        "tipo_operacao": None,
+        "tipo_ente_governamental": None,
+        "indicador_destinatario": "0",
+        "cst": "000",
+        "classificacao_tributaria": "000001",
+        "destinatario": None,
+        "imovel": None,
+        "reembolsos": [
+            {
+                "tipo": "01",
+                "descricao_tipo": None,
+                "valor": Decimal("150.00"),
+                "data_emissao": date(2026, 11, 20),
+                "data_competencia": date(2026, 11, 1),
+                "fornecedor": {
+                    "cnpj": "44555666000181",
+                    "cpf": None,
+                    "nif": None,
+                    "motivo_sem_nif": None,
+                    "nome": "FORNECEDOR FICTICIO LTDA",
+                },
+                "documento": {
+                    "grupo": "dFeNacional",
+                    "tipo_chave": "1",
+                    "descricao_tipo_chave": "NFS-e",
+                    "chave": "1234567890",
+                },
+            }
+        ],
+    }
+
+
+def test_sem_ibs_cbs():
+    assert extrair(_nfse())["ibs_cbs"] is None
+
+
+def test_ibs_cbs_declarado_com_destinatario_e_imovel():
+    nfse = extrair(
+        _nfse(
+            dps="""<IBSCBS><finNFSe>0</finNFSe><cIndOp>100301</cIndOp>
+            <tpOper>1</tpOper><tpEnteGov>2</tpEnteGov><indDest>1</indDest>
+            <dest><CPF>12345678909</CPF><xNome>DESTINATARIO FICTICIO</xNome>
+              <end><endNac><cMun>3550308</cMun><CEP>01001000</CEP></endNac>
+              <xLgr>RUA A</xLgr><nro>1</nro><xBairro>CENTRO</xBairro></end></dest>
+            <imovel><cCIB>CIB-FICTICIO</cCIB></imovel>
+            <valores><trib><gIBSCBS><CST>200</CST><cClassTrib>200001</cClassTrib>
+            </gIBSCBS></trib></valores></IBSCBS>"""
+        )
+    )
+    declarado = nfse["ibs_cbs"]["declarado"]
+    assert declarado["tipo_operacao"] == "1"
+    assert declarado["tipo_ente_governamental"] == "2"
+    assert declarado["destinatario"]["cpf"] == "12345678909"
+    assert declarado["destinatario"]["endereco"]["nacional"] == {
+        "codigo_municipio": "3550308",
+        "cep": "01001000",
+    }
+    assert declarado["imovel"] == {"cib": "CIB-FICTICIO", "endereco": None}
+    assert declarado["reembolsos"] == []
+    assert nfse["ibs_cbs"]["calculado"] is None
 
 
 def test_json(fixture_xml):
