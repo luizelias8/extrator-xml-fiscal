@@ -190,8 +190,8 @@ Todos os eventos têm o mesmo formato: `tipo_evento`, `descricao`, `chave`,
 ### Ainda não cobertos
 
 - **NFS-e de padrões municipais** (ABRASF e outros): use o modo bruto.
-- **NF-e:** notas referenciadas, locais de retirada e entrega, partilha do ICMS
-  por item (DIFAL), importação e exportação.
+- **NF-e:** notas referenciadas, locais de retirada e entrega, importação e
+  exportação.
 - **IBS/CBS por item (NF-e e CT-e):** a redução de alíquota e a tributação
   regular são extraídas; diferimento e devolução de tributos por item, crédito
   presumido, monofásico e compras governamentais ainda não.
@@ -245,8 +245,11 @@ Exemplo resumido de um item de NFC-e:
     "ipi": null,
     "pis": { "grupo": "PISAliq", "cst": "01", "base_calculo": "13.50", "aliquota": "1.6500", "valor": "0.22" },
     "cofins": { "grupo": "COFINSAliq", "cst": "01", "base_calculo": "13.50", "aliquota": "7.6000", "valor": "1.03" },
+    "difal": null,
     "ibs_cbs": null
-  }
+  },
+  "devolucao": null,
+  "valor_total_item": null
 }
 ```
 

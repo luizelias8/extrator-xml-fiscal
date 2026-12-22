@@ -134,6 +134,7 @@
             </gIBSCBS>
           </IBSCBS>
         </imposto>
+        <vItem>250.00</vItem>
       </det>
       <det nItem="2">
         <prod>
@@ -229,6 +230,7 @@
             </gIBSCBS>
           </IBSCBS>
         </imposto>
+        <vItem>250.00</vItem>
       </det>
       <total>
         <ICMSTot>

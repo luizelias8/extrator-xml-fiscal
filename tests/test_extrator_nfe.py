@@ -249,3 +249,55 @@ def test_extrair_json(fixture_xml):
 )
 def test_extrair_json_de_todas_as_fixtures(fixture_xml, fixture):
     json.loads(extrair_json(fixture_xml(fixture)))
+
+
+def test_valor_total_do_item(nfe):
+    assert [item["valor_total_item"] for item in nfe["itens"]] == [Decimal("250.00")] * 2
+
+
+def test_item_sem_fci_difal_e_devolucao(nfe):
+    item = nfe["itens"][0]
+    assert item["numero_fci"] is None
+    assert item["impostos"]["difal"] is None
+    assert item["devolucao"] is None
+
+
+def _primeiro_item_com(fixture_xml, trocas: dict[str, str]) -> dict:
+    """Extrai o item 1 da NF-e depois de inserir trechos no XML."""
+    xml = fixture_xml("nfe/nfe_autorizada.xml").read_text(encoding="utf-8")
+    for antes, novo in trocas.items():
+        xml = xml.replace(antes, novo + antes, 1)
+    return extrair(xml)["itens"][0]
+
+
+def test_item_com_fci_difal_e_devolucao(fixture_xml):
+    item = _primeiro_item_com(
+        fixture_xml,
+        {
+            "</prod>": "<nFCI>12345678-ABCD-1234-ABCD-123456789012</nFCI>",
+            "<IBSCBS>": (
+                "<ICMSUFDest><vBCUFDest>250.00</vBCUFDest><vBCFCPUFDest>250.00</vBCFCPUFDest>"
+                "<pFCPUFDest>2.0000</pFCPUFDest><pICMSUFDest>18.0000</pICMSUFDest>"
+                "<pICMSInter>12.00</pICMSInter><pICMSInterPart>100.0000</pICMSInterPart>"
+                "<vFCPUFDest>5.00</vFCPUFDest><vICMSUFDest>15.00</vICMSUFDest>"
+                "<vICMSUFRemet>0.00</vICMSUFRemet></ICMSUFDest>"
+            ),
+            "<vItem>": (
+                "<impostoDevol><pDevol>50.00</pDevol>"
+                "<IPI><vIPIDevol>12.50</vIPIDevol></IPI></impostoDevol>"
+            ),
+        },
+    )
+    assert item["numero_fci"] == "12345678-ABCD-1234-ABCD-123456789012"
+    assert item["impostos"]["difal"] == {
+        "base_calculo": Decimal("250.00"),
+        "base_calculo_fcp": Decimal("250.00"),
+        "aliquota_fcp": Decimal("2"),
+        "aliquota_interna_destino": Decimal("18"),
+        "aliquota_interestadual": Decimal("12"),
+        "percentual_partilha": Decimal("100"),
+        "valor_fcp": Decimal("5.00"),
+        "valor_icms_destino": Decimal("15.00"),
+        "valor_icms_remetente": Decimal("0"),
+    }
+    assert item["devolucao"] == {"percentual": Decimal("50"), "ipi_devolvido": Decimal("12.50")}

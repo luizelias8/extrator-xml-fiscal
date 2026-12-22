@@ -86,6 +86,21 @@ PRODUTO = {
     "compoe_total": "indTot",
     "pedido": "xPed",
     "item_pedido": "nItemPed",
+    "numero_fci": "nFCI",
+}
+
+# Partilha do ICMS com a UF de destino (DIFAL), na venda interestadual a
+# consumidor final não contribuinte.
+DIFAL = {
+    "base_calculo": decimal("vBCUFDest"),
+    "base_calculo_fcp": decimal("vBCFCPUFDest"),
+    "aliquota_fcp": decimal("pFCPUFDest"),
+    "aliquota_interna_destino": decimal("pICMSUFDest"),
+    "aliquota_interestadual": decimal("pICMSInter"),
+    "percentual_partilha": decimal("pICMSInterPart"),
+    "valor_fcp": decimal("vFCPUFDest"),
+    "valor_icms_destino": decimal("vICMSUFDest"),
+    "valor_icms_remetente": decimal("vICMSUFRemet"),
 }
 
 ICMS = {
@@ -262,6 +277,16 @@ def _ipi(dados: Any) -> dict | None:
     }
 
 
+def _devolucao(dados: Any) -> dict | None:
+    """impostoDevol: percentual da mercadoria devolvida e IPI devolvido."""
+    if dados is None:
+        return None
+    return {
+        "percentual": para_decimal(pegar(dados, "pDevol")),
+        "ipi_devolvido": para_decimal(pegar(dados, "IPI", "vIPIDevol")),
+    }
+
+
 def _item(det: dict) -> dict:
     imposto = pegar(det, "imposto")
     return {
@@ -274,8 +299,12 @@ def _item(det: dict) -> dict:
             "ipi": _ipi(pegar(imposto, "IPI")),
             "pis": imposto_com_grupo(pegar(imposto, "PIS"), "PIS", PIS),
             "cofins": imposto_com_grupo(pegar(imposto, "COFINS"), "COFINS", COFINS),
+            "difal": opcional(pegar(imposto, "ICMSUFDest"), DIFAL),
             "ibs_cbs": ibs_cbs(pegar(imposto, "IBSCBS")),
         },
+        "devolucao": _devolucao(pegar(det, "impostoDevol")),
+        # Valor total do item, com tributos e descontos (Reforma Tributária).
+        "valor_total_item": para_decimal(pegar(det, "vItem")),
     }
 
 
