@@ -1,0 +1,54 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Um push novo na mesma branch cancela o run anterior, que ficou obsoleto.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    name: Lint e formatação
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+
+      # --locked falha se o uv.lock estiver desatualizado em relação ao pyproject.toml.
+      - run: uv sync --locked
+
+      - run: uv run ruff format --check .
+      - run: uv run ruff check --output-format=github .
+
+  testes:
+    name: Testes (${{ matrix.os }}, Python ${{ matrix.python }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        # Windows cobre a saída UTF-8 da CLI e as quebras de linha dos arquivos gerados.
+        os: [ubuntu-latest, windows-latest]
+        python: ["3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+          # Sobrepõe o .python-version (3.12) para testar cada versão da matriz.
+          python-version: ${{ matrix.python }}
+
+      - run: uv sync --locked
+
+      - run: uv run pytest
