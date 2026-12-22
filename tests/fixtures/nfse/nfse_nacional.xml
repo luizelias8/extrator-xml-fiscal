@@ -33,8 +33,8 @@
       <vBC>1000.00</vBC>
       <pAliqAplic>2.00</pAliqAplic>
       <vISSQN>20.00</vISSQN>
-      <vTotalRet>0.00</vTotalRet>
-      <vLiq>1000.00</vLiq>
+      <vTotalRet>15.00</vTotalRet>
+      <vLiq>985.00</vLiq>
     </valores>
     <DPS versao="1.00">
       <infDPS Id="DPS355030821122233300018100001000000000000077">
@@ -75,7 +75,11 @@
           <cServ>
             <cTribNac>010101</cTribNac>
             <xDescServ>DESENVOLVIMENTO DE MODULO DE INTEGRACAO FISCAL - SERVICO FICTICIO</xDescServ>
+            <cNBS>115013000</cNBS>
           </cServ>
+          <infoCompl>
+            <xInfComp>CONTRATO FICTICIO 123/2026</xInfComp>
+          </infoCompl>
         </serv>
         <valores>
           <vServPrest>
@@ -86,6 +90,18 @@
               <tribISSQN>1</tribISSQN>
               <tpRetISSQN>1</tpRetISSQN>
             </tribMun>
+            <tribFed>
+              <piscofins>
+                <CST>01</CST>
+                <vBCPisCofins>1000.00</vBCPisCofins>
+                <pAliqPis>0.65</pAliqPis>
+                <pAliqCofins>3.00</pAliqCofins>
+                <vPis>6.50</vPis>
+                <vCofins>30.00</vCofins>
+                <tpRetPisCofins>2</tpRetPisCofins>
+              </piscofins>
+              <vRetIRRF>15.00</vRetIRRF>
+            </tribFed>
             <totTrib>
               <indTotTrib>0</indTotTrib>
             </totTrib>

@@ -1,0 +1,279 @@
+"""Extrator de NFS-e do Padrão Nacional (Sefin Nacional), leiaute 1.00.
+
+A NFS-e Nacional tem duas partes:
+
+- `infNFSe`: dados gerados pela autorização (número, emitente, valores
+  calculados, ISSQN);
+- `DPS` (Declaração de Prestação de Serviço): o que o prestador declarou
+  (tomador, intermediário, serviço, tributação).
+
+As NFS-e dos padrões municipais (ABRASF e outros) não são atendidas.
+"""
+
+from typing import Any
+
+from extrator_xml_fiscal.conversores import data, data_hora, decimal
+from extrator_xml_fiscal.detector import TipoDocumento
+from extrator_xml_fiscal.extratores.base import Extrator, registrar
+from extrator_xml_fiscal.extratores.comum import opcional, sem_atributos
+from extrator_xml_fiscal.utilitarios import mapear, pegar
+
+# --- Dados da NFS-e (infNFSe) ------------------------------------------------
+
+NFSE = {
+    "numero": "nNFSe",
+    "numero_dfse": "nDFSe",
+    "status": "cStat",
+    "data_processamento": data_hora("dhProc"),
+    "ambiente_gerador": "ambGer",
+    "tipo_emissao": "tpEmis",
+    "processo_emissao": "procEmi",
+    "versao_aplicativo": "verAplic",
+    "local_emissao": "xLocEmi",
+    "local_prestacao": "xLocPrestacao",
+    "codigo_municipio_incidencia": "cLocIncid",
+    "municipio_incidencia": "xLocIncid",
+    "descricao_tributacao_nacional": "xTribNac",
+    "descricao_tributacao_municipal": "xTribMun",
+    "descricao_nbs": "xNBS",
+}
+
+EMITENTE = {
+    "cnpj": "CNPJ",
+    "cpf": "CPF",
+    "inscricao_municipal": "IM",
+    "nome": "xNome",
+    "nome_fantasia": "xFant",
+    "telefone": "fone",
+    "email": "email",
+}
+
+ENDERECO_EMITENTE = {
+    "logradouro": "xLgr",
+    "numero": "nro",
+    "complemento": "xCpl",
+    "bairro": "xBairro",
+    "codigo_municipio": "cMun",
+    "uf": "UF",
+    "cep": "CEP",
+}
+
+# Valores calculados na autorização.
+VALORES_NFSE = {
+    "base_calculo": decimal("vBC"),
+    "aliquota_issqn": decimal("pAliqAplic"),
+    "valor_issqn": decimal("vISSQN"),
+    "total_retencoes": decimal("vTotalRet"),
+    "valor_liquido": decimal("vLiq"),
+    "calculo_deducao_reducao": decimal("vCalcDR"),
+    "tipo_beneficio_municipal": "tpBM",
+    "calculo_beneficio_municipal": decimal("vCalcBM"),
+}
+
+# --- DPS ---------------------------------------------------------------------
+
+DPS = {
+    "ambiente": "tpAmb",
+    "emissao": data_hora("dhEmi"),
+    "versao_aplicativo": "verAplic",
+    "serie": "serie",
+    "numero": "nDPS",
+    "competencia": data("dCompet"),
+    "tipo_emitente": "tpEmit",
+    "codigo_municipio_emissao": "cLocEmi",
+}
+
+SUBSTITUICAO = {"chave_substituida": "chSubstda", "motivo": "cMotivo", "descricao": "xMotivo"}
+
+# Prestador, tomador e intermediário têm os mesmos campos de identificação.
+PESSOA = {
+    "cnpj": "CNPJ",
+    "cpf": "CPF",
+    "nif": "NIF",
+    "motivo_sem_nif": "cNaoNIF",
+    "caepf": "CAEPF",
+    "inscricao_municipal": "IM",
+    "nome": "xNome",
+    "telefone": "fone",
+    "email": "email",
+}
+
+ENDERECO_DPS = {"logradouro": "xLgr", "numero": "nro", "complemento": "xCpl", "bairro": "xBairro"}
+ENDERECO_NACIONAL = {"codigo_municipio": "cMun", "cep": "CEP"}
+ENDERECO_EXTERIOR = {
+    "codigo_pais": "cPais",
+    "codigo_postal": "cEndPost",
+    "cidade": "xCidade",
+    "estado": "xEstProvReg",
+}
+
+REGIME_TRIBUTARIO = {
+    "simples_nacional": "opSimpNac",
+    "regime_apuracao_simples": "regApTribSN",
+    "regime_especial": "regEspTrib",
+}
+
+SERVICO = {
+    "codigo_tributacao_nacional": "cTribNac",
+    "codigo_tributacao_municipal": "cTribMun",
+    "descricao": "xDescServ",
+    "codigo_nbs": "cNBS",
+    "codigo_interno": "cIntContrib",
+}
+
+ISSQN = {
+    "tributacao": "tribISSQN",
+    "retencao": "tpRetISSQN",
+    "aliquota": decimal("pAliq"),
+    "tipo_imunidade": "tpImunidade",
+    "codigo_pais_resultado": "cPaisResult",
+}
+
+PIS_COFINS = {
+    "cst": "CST",
+    "base_calculo": decimal("vBCPisCofins"),
+    "aliquota_pis": decimal("pAliqPis"),
+    "aliquota_cofins": decimal("pAliqCofins"),
+    "valor_pis": decimal("vPis"),
+    "valor_cofins": decimal("vCofins"),
+    "retencao": "tpRetPisCofins",
+}
+
+RETENCOES_FEDERAIS = {
+    "contribuicao_previdenciaria": decimal("vRetCP"),
+    "irrf": decimal("vRetIRRF"),
+    "csll": decimal("vRetCSLL"),
+}
+
+TRIBUTOS_APROXIMADOS_VALOR = {
+    "federal": decimal("vTotTribFed"),
+    "estadual": decimal("vTotTribEst"),
+    "municipal": decimal("vTotTribMun"),
+}
+TRIBUTOS_APROXIMADOS_PERCENTUAL = {
+    "federal": decimal("pTotTribFed"),
+    "estadual": decimal("pTotTribEst"),
+    "municipal": decimal("pTotTribMun"),
+}
+
+
+def _pessoa(dados: Any, *, com_regime: bool = False) -> dict | None:
+    """Prestador, tomador ou intermediário da DPS (só o prestador tem regime)."""
+    if dados is None:
+        return None
+    endereco = pegar(dados, "end")
+    resultado = {
+        **mapear(dados, PESSOA),
+        "endereco": None
+        if endereco is None
+        else {
+            **mapear(endereco, ENDERECO_DPS),
+            "nacional": opcional(pegar(endereco, "endNac"), ENDERECO_NACIONAL),
+            "exterior": opcional(pegar(endereco, "endExt"), ENDERECO_EXTERIOR),
+        },
+    }
+    if com_regime:
+        resultado["regime_tributario"] = opcional(pegar(dados, "regTrib"), REGIME_TRIBUTARIO)
+    return resultado
+
+
+def _servico(serv: Any) -> dict | None:
+    if serv is None:
+        return None
+    return {
+        "codigo_municipio_prestacao": pegar(serv, "locPrest", "cLocPrestacao"),
+        "codigo_pais_prestacao": pegar(serv, "locPrest", "cPaisPrestacao"),
+        **mapear(pegar(serv, "cServ"), SERVICO),
+        "informacoes_complementares": pegar(serv, "infoCompl", "xInfComp"),
+    }
+
+
+def _tributos_aproximados(tot_trib: Any) -> dict | None:
+    if tot_trib is None:
+        return None
+    return {
+        "valores": opcional(pegar(tot_trib, "vTotTrib"), TRIBUTOS_APROXIMADOS_VALOR),
+        "percentuais": opcional(pegar(tot_trib, "pTotTrib"), TRIBUTOS_APROXIMADOS_PERCENTUAL),
+        "percentual_simples": decimal("pTotTribSN").ler(pegar(tot_trib, "pTotTribSN")),
+        "nao_informados": pegar(tot_trib, "indTotTrib"),
+    }
+
+
+def _valores_dps(valores: Any) -> dict | None:
+    if valores is None:
+        return None
+    trib = pegar(valores, "trib")
+    trib_fed = pegar(trib, "tribFed")
+    return {
+        "valor_servico": decimal("vServ").ler(pegar(valores, "vServPrest", "vServ")),
+        "valor_recebido": decimal("vReceb").ler(pegar(valores, "vServPrest", "vReceb")),
+        "desconto_incondicionado": decimal("vDescIncond").ler(
+            pegar(valores, "vDescCondIncond", "vDescIncond")
+        ),
+        "desconto_condicionado": decimal("vDescCond").ler(
+            pegar(valores, "vDescCondIncond", "vDescCond")
+        ),
+        # Deduções e reduções têm várias formas (percentual, valor, documentos).
+        "deducoes_reducoes": sem_atributos(pegar(valores, "vDedRed")),
+        "issqn": opcional(pegar(trib, "tribMun"), ISSQN),
+        "federais": None
+        if trib_fed is None
+        else {
+            "pis_cofins": opcional(pegar(trib_fed, "piscofins"), PIS_COFINS),
+            **mapear(trib_fed, RETENCOES_FEDERAIS),
+        },
+        "tributos_aproximados": _tributos_aproximados(pegar(trib, "totTrib")),
+    }
+
+
+def _ibs_cbs(inf_nfse: Any, inf_dps: Any) -> dict | None:
+    """Grupos IBSCBS da Reforma Tributária, entregues como estão no XML.
+
+    O leiaute da NFS-e para IBS/CBS ainda está mudando; por isso não é renomeado.
+    """
+    declarado = sem_atributos(pegar(inf_dps, "IBSCBS"))
+    calculado = sem_atributos(pegar(inf_nfse, "IBSCBS"))
+    if declarado is None and calculado is None:
+        return None
+    return {"declarado": declarado, "calculado": calculado}
+
+
+@registrar
+class ExtratorNFSe(Extrator):
+    """Extrai NFS-e do Padrão Nacional."""
+
+    tipos = (TipoDocumento.NFSE,)
+
+    def extrair(self, dados: dict[str, Any]) -> dict[str, Any]:
+        nfse = pegar(dados, "NFSe")
+        inf = pegar(nfse, "infNFSe")
+        emit = pegar(inf, "emit")
+        dps = pegar(inf, "DPS")
+        inf_dps = pegar(dps, "infDPS")
+
+        return {
+            "versao": pegar(nfse, "@versao"),
+            "chave": pegar(inf, "@Id", padrao="").removeprefix("NFS") or None,
+            **mapear(inf, NFSE),
+            "emitente": None
+            if emit is None
+            else {
+                **mapear(emit, EMITENTE),
+                "endereco": opcional(pegar(emit, "enderNac"), ENDERECO_EMITENTE),
+            },
+            "valores": opcional(pegar(inf, "valores"), VALORES_NFSE),
+            "dps": None
+            if inf_dps is None
+            else {
+                "versao": pegar(dps, "@versao"),
+                "id": pegar(inf_dps, "@Id"),
+                **mapear(inf_dps, DPS),
+                "substituicao": opcional(pegar(inf_dps, "subst"), SUBSTITUICAO),
+            },
+            "prestador": _pessoa(pegar(inf_dps, "prest"), com_regime=True),
+            "tomador": _pessoa(pegar(inf_dps, "toma")),
+            "intermediario": _pessoa(pegar(inf_dps, "interm")),
+            "servico": _servico(pegar(inf_dps, "serv")),
+            "valores_servico": _valores_dps(pegar(inf_dps, "valores")),
+            "ibs_cbs": _ibs_cbs(inf, inf_dps),
+        }
