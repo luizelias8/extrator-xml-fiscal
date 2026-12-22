@@ -21,6 +21,7 @@ e não correspondem a documentos fiscais reais.
 | `nfe/nfce_autorizada.xml` | NFC-e modelo 65 com 1 item (testa `force_list`), sem destinatário, com troco |
 | `nfe/nfe_sem_protocolo.xml` | NF-e assinada sem `nfeProc` (raiz `NFe`), destinatário pessoa física |
 | `cte/cte_autorizado.xml` | CT-e modelo 57 rodoviário com protocolo |
+| `cte/cte_os_autorizado.xml` | CT-e OS modelo 67 (fretamento de passageiros) com protocolo |
 | `mdfe/mdfe_autorizado.xml` | MDF-e modelo 58 rodoviário com protocolo |
 | `nfse/nfse_nacional.xml` | NFS-e do Padrão Nacional |
 | `eventos/evento_nfe_cancelamento.xml` | Cancelamento de NF-e (110111) |

@@ -12,6 +12,7 @@ from extrator_xml_fiscal.leitor import ler_xml
         ("nfe/nfce_autorizada.xml", TipoDocumento.NFCE),
         ("nfe/nfe_sem_protocolo.xml", TipoDocumento.NFE),
         ("cte/cte_autorizado.xml", TipoDocumento.CTE),
+        ("cte/cte_os_autorizado.xml", TipoDocumento.CTE_OS),
         ("mdfe/mdfe_autorizado.xml", TipoDocumento.MDFE),
         ("nfse/nfse_nacional.xml", TipoDocumento.NFSE),
         ("eventos/evento_nfe_cancelamento.xml", TipoDocumento.EVENTO_NFE),

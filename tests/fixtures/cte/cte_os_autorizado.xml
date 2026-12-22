@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<cteOSProc xmlns="http://www.portalfiscal.inf.br/cte" versao="4.00">
+  <CTeOS versao="4.00">
+    <infCte Id="CTe35261277888999000181670010000000121567890123" versao="4.00">
+      <ide>
+        <cUF>35</cUF>
+        <cCT>56789012</cCT>
+        <CFOP>5357</CFOP>
+        <natOp>TRANSPORTE DE PASSAGEIROS - FRETAMENTO</natOp>
+        <mod>67</mod>
+        <serie>1</serie>
+        <nCT>12</nCT>
+        <dhEmi>2026-12-04T08:00:00-03:00</dhEmi>
+        <tpImp>1</tpImp>
+        <tpEmis>1</tpEmis>
+        <cDV>3</cDV>
+        <tpAmb>1</tpAmb>
+        <tpCTe>0</tpCTe>
+        <procEmi>0</procEmi>
+        <verProc>TMS FICTICIO 4.0</verProc>
+        <cMunEnv>3550308</cMunEnv>
+        <xMunEnv>SAO PAULO</xMunEnv>
+        <UFEnv>SP</UFEnv>
+        <modal>01</modal>
+        <tpServ>6</tpServ>
+        <indIEToma>1</indIEToma>
+        <cMunIni>3550308</cMunIni>
+        <xMunIni>SAO PAULO</xMunIni>
+        <UFIni>SP</UFIni>
+        <cMunFim>3509502</cMunFim>
+        <xMunFim>CAMPINAS</xMunFim>
+        <UFFim>SP</UFFim>
+      </ide>
+      <emit>
+        <CNPJ>77888999000181</CNPJ>
+        <IE>222222222222</IE>
+        <xNome>TRANSPORTADORA FICTICIA LTDA</xNome>
+        <enderEmit>
+          <xLgr>RODOVIA DOS TESTES</xLgr>
+          <nro>KM 10</nro>
+          <xBairro>ZONA INDUSTRIAL</xBairro>
+          <cMun>3550308</cMun>
+          <xMun>SAO PAULO</xMun>
+          <CEP>05000000</CEP>
+          <UF>SP</UF>
+        </enderEmit>
+        <CRT>3</CRT>
+      </emit>
+      <toma>
+        <CNPJ>11222333000181</CNPJ>
+        <IE>111111111111</IE>
+        <xNome>EMPRESA FICTICIA COMERCIO LTDA</xNome>
+        <enderToma>
+          <xLgr>RUA DOS TESTES</xLgr>
+          <nro>100</nro>
+          <xBairro>CENTRO</xBairro>
+          <cMun>3550308</cMun>
+          <xMun>SAO PAULO</xMun>
+          <CEP>01001000</CEP>
+          <UF>SP</UF>
+          <cPais>1058</cPais>
+          <xPais>BRASIL</xPais>
+        </enderToma>
+        <email>fiscal@empresa.example</email>
+      </toma>
+      <vPrest>
+        <vTPrest>1800.00</vTPrest>
+        <vRec>1800.00</vRec>
+        <Comp>
+          <xNome>FRETAMENTO</xNome>
+          <vComp>1800.00</vComp>
+        </Comp>
+      </vPrest>
+      <imp>
+        <ICMS>
+          <ICMS00>
+            <CST>00</CST>
+            <vBC>1800.00</vBC>
+            <pICMS>12.00</pICMS>
+            <vICMS>216.00</vICMS>
+          </ICMS00>
+        </ICMS>
+      </imp>
+      <infCTeNorm>
+        <infServico>
+          <xDescServ>FRETAMENTO DE ONIBUS PARA EVENTO CORPORATIVO</xDescServ>
+          <infQ>
+            <qCarga>40.0000</qCarga>
+          </infQ>
+        </infServico>
+        <infModal versaoModal="4.00">
+          <rodoOS>
+            <TAF>123456789012</TAF>
+          </rodoOS>
+        </infModal>
+      </infCTeNorm>
+    </infCte>
+    <infCTeSupl>
+      <qrCodCTe><![CDATA[https://dfe-portal.svrs.rs.gov.br/cte/qrCode?chCTe=35261277888999000181670010000000121567890123&tpAmb=1]]></qrCodCTe>
+    </infCTeSupl>
+    <Signature xmlns="http://www.w3.org/2000/09/xmldsig#">
+      <SignedInfo>
+        <Reference URI="#CTe35261277888999000181670010000000121567890123">
+          <DigestValue>RklDVElDSU8tRElHRVNULUNURU9T</DigestValue>
+        </Reference>
+      </SignedInfo>
+      <SignatureValue>RklDVElDSU8tQVNTSU5BVFVSQQ==</SignatureValue>
+    </Signature>
+  </CTeOS>
+  <protCTe versao="4.00">
+    <infProt>
+      <tpAmb>1</tpAmb>
+      <verAplic>SP-CTe-4.00</verAplic>
+      <chCTe>35261277888999000181670010000000121567890123</chCTe>
+      <dhRecbto>2026-12-04T08:00:03-03:00</dhRecbto>
+      <nProt>135260000000300</nProt>
+      <digVal>RklDVElDSU8tRElHRVNULUNURU9T</digVal>
+      <cStat>100</cStat>
+      <xMotivo>Autorizado o uso do CT-e</xMotivo>
+    </infProt>
+  </protCTe>
+</cteOSProc>

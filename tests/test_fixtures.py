@@ -9,6 +9,7 @@ RAIZES_ESPERADAS = {
     "nfe/nfce_autorizada.xml": "nfeProc",
     "nfe/nfe_sem_protocolo.xml": "NFe",
     "cte/cte_autorizado.xml": "cteProc",
+    "cte/cte_os_autorizado.xml": "cteOSProc",
     "mdfe/mdfe_autorizado.xml": "mdfeProc",
     "nfse/nfse_nacional.xml": "NFSe",
     "eventos/evento_nfe_cancelamento.xml": "procEventoNFe",
