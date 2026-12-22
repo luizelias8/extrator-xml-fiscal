@@ -50,6 +50,7 @@ def test_valores_calculados(nfse):
     assert nfse["valores"]["valor_issqn"] == Decimal("20.00")
     assert nfse["valores"]["total_retencoes"] == Decimal("15.00")
     assert nfse["valores"]["valor_liquido"] == Decimal("985.00")
+    assert nfse["valores"]["tipo_beneficio_municipal"] == "1"
     assert nfse["valores"]["outras_informacoes"] == "VALORES CALCULADOS PELO EMISSOR FICTICIO"
 
 
@@ -187,6 +188,12 @@ def test_tributacao(nfse):
     assert valores["valor_servico"] == Decimal("1000.00")
     assert valores["issqn"]["tributacao"] == "1"
     assert valores["issqn"]["retencao"] == "1"
+    assert valores["issqn"]["beneficio_municipal"] == {
+        "numero": "35503080100001",
+        "valor_reducao_base": Decimal("100.00"),
+        "percentual_reducao_base": None,
+    }
+    assert valores["issqn"]["exigibilidade_suspensa"] is None
     assert valores["federais"]["pis_cofins"] == {
         "cst": "01",
         "base_calculo": Decimal("1000.00"),
@@ -267,3 +274,20 @@ def test_json(fixture_xml):
     assert dados["tipo"] == "NFSe"
     assert dados["valores"]["valor_liquido"] == "985.00"
     assert dados["dps"]["competencia"] == "2026-12-05"
+
+
+def test_issqn_com_exigibilidade_suspensa(fixture_xml):
+    xml = fixture_xml("nfse/nfse_nacional.xml").read_text(encoding="utf-8")
+    inicio = xml.index("<BM>")
+    fim = xml.index("</BM>") + len("</BM>")
+    xml = (
+        xml[:inicio]
+        + "<exigSusp><tpSusp>1</tpSusp><nProcesso>000123420268260000</nProcesso></exigSusp>"
+        + xml[fim:]
+    )
+    issqn = extrair(xml)["valores_servico"]["issqn"]
+    assert issqn["exigibilidade_suspensa"] == {
+        "tipo": "1",
+        "numero_processo": "000123420268260000",
+    }
+    assert issqn["beneficio_municipal"] is None

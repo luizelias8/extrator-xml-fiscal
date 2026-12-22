@@ -155,6 +155,15 @@ ISSQN = {
     "codigo_pais_resultado": "cPaisResult",
 }
 
+# Benefício municipal: a redução da base vem em valor ou em percentual.
+BENEFICIO_MUNICIPAL = {
+    "numero": "nBM",
+    "valor_reducao_base": decimal("vRedBCBM"),
+    "percentual_reducao_base": decimal("pRedBCBM"),
+}
+
+EXIGIBILIDADE_SUSPENSA = {"tipo": "tpSusp", "numero_processo": "nProcesso"}
+
 PIS_COFINS = {
     "cst": "CST",
     "base_calculo": decimal("vBCPisCofins"),
@@ -256,6 +265,16 @@ def _tributos_aproximados(tot_trib: Any) -> dict | None:
     }
 
 
+def _issqn(trib_mun: Any) -> dict | None:
+    if trib_mun is None:
+        return None
+    return {
+        **mapear(trib_mun, ISSQN),
+        "beneficio_municipal": opcional(pegar(trib_mun, "BM"), BENEFICIO_MUNICIPAL),
+        "exigibilidade_suspensa": opcional(pegar(trib_mun, "exigSusp"), EXIGIBILIDADE_SUSPENSA),
+    }
+
+
 def _valores_dps(valores: Any) -> dict | None:
     if valores is None:
         return None
@@ -272,7 +291,7 @@ def _valores_dps(valores: Any) -> dict | None:
         ),
         # Deduções e reduções têm várias formas (percentual, valor, documentos).
         "deducoes_reducoes": sem_atributos(pegar(valores, "vDedRed")),
-        "issqn": opcional(pegar(trib, "tribMun"), ISSQN),
+        "issqn": _issqn(pegar(trib, "tribMun")),
         "federais": None
         if trib_fed is None
         else {

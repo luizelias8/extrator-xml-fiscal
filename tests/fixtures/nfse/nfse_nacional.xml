@@ -30,6 +30,7 @@
       <email>fiscal@empresa.example</email>
     </emit>
     <valores>
+      <tpBM>1</tpBM>
       <vBC>1000.00</vBC>
       <pAliqAplic>2.00</pAliqAplic>
       <vISSQN>20.00</vISSQN>
@@ -119,6 +120,10 @@
           <trib>
             <tribMun>
               <tribISSQN>1</tribISSQN>
+              <BM>
+                <nBM>35503080100001</nBM>
+                <vRedBCBM>100.00</vRedBCBM>
+              </BM>
               <tpRetISSQN>1</tpRetISSQN>
             </tribMun>
             <tribFed>
