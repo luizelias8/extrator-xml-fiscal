@@ -11,3 +11,7 @@ class XMLInvalidoError(ErroExtratorXML):
 
 class TipoNaoSuportadoError(ErroExtratorXML):
     """O XML é válido, mas não é um tipo de documento fiscal suportado."""
+
+
+class ValorInvalidoError(ErroExtratorXML, ValueError):
+    """Um campo do XML tem conteúdo incompatível com seu tipo (número, data...)."""

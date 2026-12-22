@@ -6,6 +6,7 @@ está nos mapas abaixo, o que também serve de documentação de/para.
 
 from typing import Any
 
+from extrator_xml_fiscal.conversores import data, data_hora, decimal, para_decimal
 from extrator_xml_fiscal.detector import TipoDocumento
 from extrator_xml_fiscal.extratores.base import Extrator, registrar
 from extrator_xml_fiscal.utilitarios import grupo_por_prefixo, mapear, pegar
@@ -19,8 +20,8 @@ IDE = {
     "codigo_numerico": "cNF",
     "digito_verificador": "cDV",
     "natureza_operacao": "natOp",
-    "emissao": "dhEmi",
-    "saida_entrada": "dhSaiEnt",
+    "emissao": data_hora("dhEmi"),
+    "saida_entrada": data_hora("dhSaiEnt"),
     "tipo_operacao": "tpNF",
     "destino_operacao": "idDest",
     "codigo_municipio_fato_gerador": "cMunFG",
@@ -84,17 +85,17 @@ PRODUTO = {
     "cest": "CEST",
     "cfop": "CFOP",
     "unidade": "uCom",
-    "quantidade": "qCom",
-    "valor_unitario": "vUnCom",
-    "valor_total": "vProd",
+    "quantidade": decimal("qCom"),
+    "valor_unitario": decimal("vUnCom"),
+    "valor_total": decimal("vProd"),
     "ean_tributavel": "cEANTrib",
     "unidade_tributavel": "uTrib",
-    "quantidade_tributavel": "qTrib",
-    "valor_unitario_tributavel": "vUnTrib",
-    "frete": "vFrete",
-    "seguro": "vSeg",
-    "desconto": "vDesc",
-    "outras_despesas": "vOutro",
+    "quantidade_tributavel": decimal("qTrib"),
+    "valor_unitario_tributavel": decimal("vUnTrib"),
+    "frete": decimal("vFrete"),
+    "seguro": decimal("vSeg"),
+    "desconto": decimal("vDesc"),
+    "outras_despesas": decimal("vOutro"),
     "compoe_total": "indTot",
     "pedido": "xPed",
     "item_pedido": "nItemPed",
@@ -105,33 +106,33 @@ ICMS = {
     "cst": "CST",
     "csosn": "CSOSN",
     "modalidade_base_calculo": "modBC",
-    "reducao_base_calculo": "pRedBC",
-    "base_calculo": "vBC",
-    "aliquota": "pICMS",
-    "valor": "vICMS",
-    "base_calculo_fcp": "vBCFCP",
-    "aliquota_fcp": "pFCP",
-    "valor_fcp": "vFCP",
+    "reducao_base_calculo": decimal("pRedBC"),
+    "base_calculo": decimal("vBC"),
+    "aliquota": decimal("pICMS"),
+    "valor": decimal("vICMS"),
+    "base_calculo_fcp": decimal("vBCFCP"),
+    "aliquota_fcp": decimal("pFCP"),
+    "valor_fcp": decimal("vFCP"),
     "modalidade_base_calculo_st": "modBCST",
-    "mva_st": "pMVAST",
-    "reducao_base_calculo_st": "pRedBCST",
-    "base_calculo_st": "vBCST",
-    "aliquota_st": "pICMSST",
-    "valor_st": "vICMSST",
-    "base_calculo_fcp_st": "vBCFCPST",
-    "aliquota_fcp_st": "pFCPST",
-    "valor_fcp_st": "vFCPST",
-    "base_calculo_st_retido": "vBCSTRet",
-    "aliquota_consumidor_final": "pST",
-    "valor_icms_substituto": "vICMSSubstituto",
-    "valor_st_retido": "vICMSSTRet",
-    "valor_operacao": "vICMSOp",
-    "percentual_diferimento": "pDif",
-    "valor_diferido": "vICMSDif",
-    "valor_desonerado": "vICMSDeson",
+    "mva_st": decimal("pMVAST"),
+    "reducao_base_calculo_st": decimal("pRedBCST"),
+    "base_calculo_st": decimal("vBCST"),
+    "aliquota_st": decimal("pICMSST"),
+    "valor_st": decimal("vICMSST"),
+    "base_calculo_fcp_st": decimal("vBCFCPST"),
+    "aliquota_fcp_st": decimal("pFCPST"),
+    "valor_fcp_st": decimal("vFCPST"),
+    "base_calculo_st_retido": decimal("vBCSTRet"),
+    "aliquota_consumidor_final": decimal("pST"),
+    "valor_icms_substituto": decimal("vICMSSubstituto"),
+    "valor_st_retido": decimal("vICMSSTRet"),
+    "valor_operacao": decimal("vICMSOp"),
+    "percentual_diferimento": decimal("pDif"),
+    "valor_diferido": decimal("vICMSDif"),
+    "valor_desonerado": decimal("vICMSDeson"),
     "motivo_desoneracao": "motDesICMS",
-    "aliquota_credito_sn": "pCredSN",
-    "valor_credito_sn": "vCredICMSSN",
+    "aliquota_credito_sn": decimal("pCredSN"),
+    "valor_credito_sn": decimal("vCredICMSSN"),
 }
 
 IPI = {
@@ -142,67 +143,67 @@ IPI = {
 
 IPI_GRUPO = {
     "cst": "CST",
-    "base_calculo": "vBC",
-    "aliquota": "pIPI",
-    "quantidade": "qUnid",
-    "valor_unidade": "vUnid",
-    "valor": "vIPI",
+    "base_calculo": decimal("vBC"),
+    "aliquota": decimal("pIPI"),
+    "quantidade": decimal("qUnid"),
+    "valor_unidade": decimal("vUnid"),
+    "valor": decimal("vIPI"),
 }
 
 PIS = {
     "cst": "CST",
-    "base_calculo": "vBC",
-    "aliquota": "pPIS",
-    "quantidade": "qBCProd",
-    "aliquota_valor": "vAliqProd",
-    "valor": "vPIS",
+    "base_calculo": decimal("vBC"),
+    "aliquota": decimal("pPIS"),
+    "quantidade": decimal("qBCProd"),
+    "aliquota_valor": decimal("vAliqProd"),
+    "valor": decimal("vPIS"),
 }
 
 COFINS = {
     "cst": "CST",
-    "base_calculo": "vBC",
-    "aliquota": "pCOFINS",
-    "quantidade": "qBCProd",
-    "aliquota_valor": "vAliqProd",
-    "valor": "vCOFINS",
+    "base_calculo": decimal("vBC"),
+    "aliquota": decimal("pCOFINS"),
+    "quantidade": decimal("qBCProd"),
+    "aliquota_valor": decimal("vAliqProd"),
+    "valor": decimal("vCOFINS"),
 }
 
 # --- Totais ------------------------------------------------------------------
 
 TOTAIS_ICMS = {
-    "base_calculo_icms": "vBC",
-    "icms": "vICMS",
-    "icms_desonerado": "vICMSDeson",
-    "fcp_uf_destino": "vFCPUFDest",
-    "icms_uf_destino": "vICMSUFDest",
-    "icms_uf_remetente": "vICMSUFRemet",
-    "fcp": "vFCP",
-    "base_calculo_st": "vBCST",
-    "icms_st": "vST",
-    "fcp_st": "vFCPST",
-    "fcp_st_retido": "vFCPSTRet",
-    "produtos": "vProd",
-    "frete": "vFrete",
-    "seguro": "vSeg",
-    "desconto": "vDesc",
-    "ii": "vII",
-    "ipi": "vIPI",
-    "ipi_devolvido": "vIPIDevol",
-    "pis": "vPIS",
-    "cofins": "vCOFINS",
-    "outras_despesas": "vOutro",
-    "valor_total": "vNF",
-    "tributos_aproximados": "vTotTrib",
+    "base_calculo_icms": decimal("vBC"),
+    "icms": decimal("vICMS"),
+    "icms_desonerado": decimal("vICMSDeson"),
+    "fcp_uf_destino": decimal("vFCPUFDest"),
+    "icms_uf_destino": decimal("vICMSUFDest"),
+    "icms_uf_remetente": decimal("vICMSUFRemet"),
+    "fcp": decimal("vFCP"),
+    "base_calculo_st": decimal("vBCST"),
+    "icms_st": decimal("vST"),
+    "fcp_st": decimal("vFCPST"),
+    "fcp_st_retido": decimal("vFCPSTRet"),
+    "produtos": decimal("vProd"),
+    "frete": decimal("vFrete"),
+    "seguro": decimal("vSeg"),
+    "desconto": decimal("vDesc"),
+    "ii": decimal("vII"),
+    "ipi": decimal("vIPI"),
+    "ipi_devolvido": decimal("vIPIDevol"),
+    "pis": decimal("vPIS"),
+    "cofins": decimal("vCOFINS"),
+    "outras_despesas": decimal("vOutro"),
+    "valor_total": decimal("vNF"),
+    "tributos_aproximados": decimal("vTotTrib"),
 }
 
 TOTAIS_IBS_CBS_ESFERA = {
-    "diferimento": "vDif",
-    "devolucao_tributos": "vDevTrib",
+    "diferimento": decimal("vDif"),
+    "devolucao_tributos": decimal("vDevTrib"),
 }
 
 TOTAIS_CREDITO_PRESUMIDO = {
-    "credito_presumido": "vCredPres",
-    "credito_presumido_condicao_suspensiva": "vCredPresCondSus",
+    "credito_presumido": decimal("vCredPres"),
+    "credito_presumido_condicao_suspensiva": decimal("vCredPresCondSus"),
 }
 
 # --- Transporte, cobrança, pagamento e protocolo -----------------------------
@@ -220,29 +221,29 @@ TRANSPORTADORA = {
 VEICULO = {"placa": "placa", "uf": "UF", "rntc": "RNTC"}
 
 VOLUME = {
-    "quantidade": "qVol",
+    "quantidade": decimal("qVol"),
     "especie": "esp",
     "marca": "marca",
     "numeracao": "nVol",
-    "peso_liquido": "pesoL",
-    "peso_bruto": "pesoB",
+    "peso_liquido": decimal("pesoL"),
+    "peso_bruto": decimal("pesoB"),
 }
 
 FATURA = {
     "numero": "nFat",
-    "valor_original": "vOrig",
-    "desconto": "vDesc",
-    "valor_liquido": "vLiq",
+    "valor_original": decimal("vOrig"),
+    "desconto": decimal("vDesc"),
+    "valor_liquido": decimal("vLiq"),
 }
 
-DUPLICATA = {"numero": "nDup", "vencimento": "dVenc", "valor": "vDup"}
+DUPLICATA = {"numero": "nDup", "vencimento": data("dVenc"), "valor": decimal("vDup")}
 
 PAGAMENTO = {
     "indicador": "indPag",
     "forma": "tPag",
     "descricao": "xPag",
-    "valor": "vPag",
-    "data": "dPag",
+    "valor": decimal("vPag"),
+    "data": data("dPag"),
 }
 
 CARTAO = {
@@ -255,7 +256,7 @@ CARTAO = {
 PROTOCOLO = {
     "numero": "nProt",
     "chave": "chNFe",
-    "data_recebimento": "dhRecbto",
+    "data_recebimento": data_hora("dhRecbto"),
     "status": "cStat",
     "motivo": "xMotivo",
     "ambiente": "tpAmb",
@@ -304,13 +305,17 @@ def _ibs_cbs_item(dados: Any) -> dict | None:
     return {
         "cst": pegar(dados, "CST"),
         "classificacao_tributaria": pegar(dados, "cClassTrib"),
-        "base_calculo": pegar(grupo, "vBC"),
-        "ibs_uf": _opcional(pegar(grupo, "gIBSUF"), {"aliquota": "pIBSUF", "valor": "vIBSUF"}),
-        "ibs_municipal": _opcional(
-            pegar(grupo, "gIBSMun"), {"aliquota": "pIBSMun", "valor": "vIBSMun"}
+        "base_calculo": para_decimal(pegar(grupo, "vBC")),
+        "ibs_uf": _opcional(
+            pegar(grupo, "gIBSUF"), {"aliquota": decimal("pIBSUF"), "valor": decimal("vIBSUF")}
         ),
-        "ibs": pegar(grupo, "vIBS"),
-        "cbs": _opcional(pegar(grupo, "gCBS"), {"aliquota": "pCBS", "valor": "vCBS"}),
+        "ibs_municipal": _opcional(
+            pegar(grupo, "gIBSMun"), {"aliquota": decimal("pIBSMun"), "valor": decimal("vIBSMun")}
+        ),
+        "ibs": para_decimal(pegar(grupo, "vIBS")),
+        "cbs": _opcional(
+            pegar(grupo, "gCBS"), {"aliquota": decimal("pCBS"), "valor": decimal("vCBS")}
+        ),
     }
 
 
@@ -321,7 +326,7 @@ def _item(det: dict) -> dict:
         **mapear(pegar(det, "prod"), PRODUTO),
         "informacoes_adicionais": pegar(det, "infAdProd"),
         "impostos": {
-            "tributos_aproximados": pegar(imposto, "vTotTrib"),
+            "tributos_aproximados": para_decimal(pegar(imposto, "vTotTrib")),
             "icms": _imposto_com_grupo(pegar(imposto, "ICMS"), "ICMS", ICMS),
             "ipi": _ipi(pegar(imposto, "IPI")),
             "pis": _imposto_com_grupo(pegar(imposto, "PIS"), "PIS", PIS),
@@ -335,11 +340,13 @@ def _totais_ibs(gibs: Any) -> dict | None:
     if gibs is None:
         return None
     return {
-        "uf": _opcional(pegar(gibs, "gIBSUF"), {**TOTAIS_IBS_CBS_ESFERA, "valor": "vIBSUF"}),
-        "municipal": _opcional(
-            pegar(gibs, "gIBSMun"), {**TOTAIS_IBS_CBS_ESFERA, "valor": "vIBSMun"}
+        "uf": _opcional(
+            pegar(gibs, "gIBSUF"), {**TOTAIS_IBS_CBS_ESFERA, "valor": decimal("vIBSUF")}
         ),
-        "valor": pegar(gibs, "vIBS"),
+        "municipal": _opcional(
+            pegar(gibs, "gIBSMun"), {**TOTAIS_IBS_CBS_ESFERA, "valor": decimal("vIBSMun")}
+        ),
+        "valor": para_decimal(pegar(gibs, "vIBS")),
         **mapear(gibs, TOTAIS_CREDITO_PRESUMIDO),
     }
 
@@ -349,11 +356,11 @@ def _totais_ibs_cbs(dados: Any) -> dict | None:
     if dados is None:
         return None
     return {
-        "base_calculo": pegar(dados, "vBCIBSCBS"),
+        "base_calculo": para_decimal(pegar(dados, "vBCIBSCBS")),
         "ibs": _totais_ibs(pegar(dados, "gIBS")),
         "cbs": _opcional(
             pegar(dados, "gCBS"),
-            {**TOTAIS_IBS_CBS_ESFERA, "valor": "vCBS", **TOTAIS_CREDITO_PRESUMIDO},
+            {**TOTAIS_IBS_CBS_ESFERA, "valor": decimal("vCBS"), **TOTAIS_CREDITO_PRESUMIDO},
         ),
     }
 
@@ -411,7 +418,7 @@ class ExtratorNFe(Extrator):
             "transporte": _transporte(pegar(inf, "transp")),
             "cobranca": _cobranca(pegar(inf, "cobr")),
             "pagamentos": [_pagamento(p) for p in pegar(pag, "detPag", padrao=[])],
-            "troco": pegar(pag, "vTroco"),
+            "troco": para_decimal(pegar(pag, "vTroco")),
             "informacoes_adicionais": _opcional(
                 pegar(inf, "infAdic"), {"contribuinte": "infCpl", "fisco": "infAdFisco"}
             ),

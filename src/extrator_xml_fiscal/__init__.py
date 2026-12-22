@@ -3,16 +3,24 @@
 from typing import Any
 
 from extrator_xml_fiscal.detector import TipoDocumento, detectar_tipo
-from extrator_xml_fiscal.erros import ErroExtratorXML, TipoNaoSuportadoError, XMLInvalidoError
+from extrator_xml_fiscal.erros import (
+    ErroExtratorXML,
+    TipoNaoSuportadoError,
+    ValorInvalidoError,
+    XMLInvalidoError,
+)
 from extrator_xml_fiscal.extratores import obter_extrator
 from extrator_xml_fiscal.leitor import FonteXML, ler_xml, obter_bytes
+from extrator_xml_fiscal.serializacao import para_json
 
 __all__ = [
     "ErroExtratorXML",
     "TipoDocumento",
     "TipoNaoSuportadoError",
+    "ValorInvalidoError",
     "XMLInvalidoError",
     "extrair",
+    "extrair_json",
 ]
 
 
@@ -24,10 +32,13 @@ def extrair(fonte: FonteXML) -> dict[str, Any]:
 
     Returns:
         Dicionário com a chave `tipo` (ex.: `"NFe"`) e os dados do documento.
+        Valores monetários, alíquotas e quantidades vêm como `Decimal`; datas,
+        como `datetime` ou `date`; códigos e documentos, como texto.
 
     Raises:
         XMLInvalidoError: se o XML não puder ser lido.
         TipoNaoSuportadoError: se o tipo de documento não for suportado.
+        ValorInvalidoError: se um número ou data do XML estiver malformado.
     """
     conteudo = obter_bytes(fonte)
 
@@ -39,6 +50,16 @@ def extrair(fonte: FonteXML) -> dict[str, Any]:
     dados = ler_xml(conteudo, force_list=extrator.force_list)
 
     return {"tipo": tipo, **extrator.extrair(dados)}
+
+
+def extrair_json(fonte: FonteXML, indent: int | None = None) -> str:
+    """Extrai os dados de um XML fiscal e devolve o JSON correspondente.
+
+    `Decimal` é serializado como texto (`"500.00"`), sem perder precisão, e
+    datas no formato ISO 8601. Aceita as mesmas fontes e gera os mesmos erros
+    que `extrair`.
+    """
+    return para_json(extrair(fonte), indent=indent)
 
 
 def main() -> None:

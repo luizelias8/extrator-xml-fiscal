@@ -3,6 +3,8 @@
 from collections.abc import Mapping
 from typing import Any
 
+from extrator_xml_fiscal.conversores import Campo
+
 
 def pegar(dados: Any, *caminho: str | int, padrao: Any = None) -> Any:
     """Percorre `dados` seguindo `caminho` e devolve `padrao` se algo faltar.
@@ -33,13 +35,14 @@ def pegar(dados: Any, *caminho: str | int, padrao: Any = None) -> Any:
 
 
 def mapear(
-    origem: Any, campos: Mapping[str, str], *, omitir_ausentes: bool = False
+    origem: Any, campos: Mapping[str, str | Campo], *, omitir_ausentes: bool = False
 ) -> dict[str, Any]:
     """Monta um dicionário renomeando tags do XML para nomes de saída.
 
     Args:
         origem: dicionário de onde os valores são lidos.
-        campos: mapa `nome_de_saida -> tag_do_xml`.
+        campos: mapa `nome_de_saida -> tag_do_xml`; a tag pode vir num `Campo`
+            (ex.: `decimal("vNF")`) para converter o texto.
         omitir_ausentes: se verdadeiro, campos ausentes não entram no resultado;
             caso contrário, entram com `None` (esquema estável).
 
@@ -50,7 +53,10 @@ def mapear(
     """
     resultado = {}
     for nome, tag in campos.items():
-        valor = pegar(origem, tag)
+        if isinstance(tag, Campo):
+            valor = tag.ler(pegar(origem, tag.tag))
+        else:
+            valor = pegar(origem, tag)
         if valor is None and omitir_ausentes:
             continue
         resultado[nome] = valor
