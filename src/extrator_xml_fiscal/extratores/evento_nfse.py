@@ -4,7 +4,7 @@ A estrutura é diferente da dos eventos de NF-e, CT-e e MDF-e: o pedido feito
 pelo autor (`pedRegEvento/infPedReg`) fica dentro do registro gerado pela
 Sefin Nacional (`infEvento`):
 
-    evento / infEvento (dhProc, nDFe...) / pedRegEvento / infPedReg (chNFSe...)
+    evento / infEvento (dhProc, nDFSe...) / pedRegEvento / infPedReg (chNFSe...)
 
 O pedido também pode vir sozinho, com raiz `pedRegEvento`; nesse caso não há
 `retorno`. Os detalhes ficam num grupo cujo nome é o código do evento com o
@@ -27,7 +27,8 @@ RETORNO = {
     "id": "@Id",
     "sequencia": "nSeqEvento",
     "data_processamento": data_hora("dhProc"),
-    "numero_dfe": "nDFe",
+    # O número do documento vem em `nDFSe`; registros mais antigos usam `nDFe`.
+    "numero_dfe": "nDFSe",
     "ambiente_gerador": "ambGer",
     "versao_aplicativo": "verAplic",
 }
@@ -59,6 +60,15 @@ def _detalhes(grupo: Any) -> dict[str, Any]:
     }
 
 
+def _retorno(registro: Any) -> dict[str, Any] | None:
+    if registro is None:
+        return None
+    retorno = mapear(registro, RETORNO)
+    if retorno["numero_dfe"] is None:
+        retorno["numero_dfe"] = pegar(registro, "nDFe")
+    return retorno
+
+
 @registrar
 class ExtratorEventoNFSe(Extrator):
     """Extrai eventos da NFS-e Nacional, com ou sem o registro da Sefin."""
@@ -87,5 +97,5 @@ class ExtratorEventoNFSe(Extrator):
             "ambiente": pegar(inf, "tpAmb"),
             "autor": mapear(inf, AUTOR),
             "detalhes": _detalhes(grupo),
-            "retorno": None if registro is None else mapear(registro, RETORNO),
+            "retorno": _retorno(registro),
         }

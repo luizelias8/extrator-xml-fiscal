@@ -32,6 +32,13 @@ def test_cancelamento(fixture_xml):
     }
 
 
+def test_numero_dfe_na_tag_antiga(fixture_xml):
+    # Registros mais antigos da Sefin trazem o número em `nDFe` em vez de `nDFSe`.
+    xml = fixture_xml("eventos/evento_nfse_cancelamento.xml").read_text(encoding="utf-8")
+    xml = xml.replace("<nDFSe>900002</nDFSe>", "<nDFe>900002</nDFe>")
+    assert extrair(xml)["retorno"]["numero_dfe"] == "900002"
+
+
 def test_pedido_sem_registro_e_tags_desconhecidas():
     xml = f"""<pedRegEvento xmlns="http://www.sped.fazenda.gov.br/nfse" versao="1.00">
       <infPedReg Id="PRE1"><tpAmb>2</tpAmb><CPFAutor>12345678909</CPFAutor>
