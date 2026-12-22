@@ -1,16 +1,221 @@
 # extrator-xml-fiscal
 
-Pacote Python para extrair dados de XMLs fiscais brasileiros e devolvê-los em JSON.
+Pacote Python que lê XMLs fiscais brasileiros (NF-e, NFC-e, CT-e, MDF-e, NFS-e
+e eventos) e devolve os dados em JSON, com nomes de campos em português e
+valores já convertidos.
 
-> Projeto em desenvolvimento.
+```bash
+$ extrator-xml-fiscal nota.xml --indent 2
+{
+  "tipo": "NFe",
+  "chave": "35261211222333000181550010000012341123456784",
+  "numero": "1234",
+  "emissao": "2026-12-01T10:00:00-03:00",
+  "emitente": { "cnpj": "11222333000181", "nome": "EMPRESA FICTICIA COMERCIO LTDA", ... },
+  "itens": [ ... ],
+  "totais": { "valor_total": "500.00", ... },
+  ...
+}
+```
 
-## Documentos planejados
+O tipo do documento é detectado automaticamente: basta passar o arquivo.
 
-- NF-e (modelo 55) e NFC-e (modelo 65)
-- CT-e (modelo 57) e CT-e OS (modelo 67)
-- MDF-e (modelo 58)
-- NFS-e (Padrão Nacional)
-- Eventos (cancelamento, carta de correção, manifestação do destinatário etc.)
+> Projeto em desenvolvimento (versão 0.1.0), ainda não publicado no PyPI.
+
+## Instalação
+
+Requer Python 3.12 ou superior. A única dependência é o
+[xmltodict](https://github.com/martinblech/xmltodict).
+
+Enquanto o pacote não está no PyPI, instale a partir de uma cópia local do
+repositório:
+
+```bash
+# como dependência de outro projeto
+uv add /caminho/para/extrator-xml-fiscal
+pip install /caminho/para/extrator-xml-fiscal
+
+# só a ferramenta de linha de comando, isolada
+uv tool install /caminho/para/extrator-xml-fiscal
+```
+
+## Uso em Python
+
+```python
+from extrator_xml_fiscal import extrair, extrair_json
+
+nota = extrair("nota.xml")
+
+nota["tipo"]                   # TipoDocumento.NFE (compara com "NFe")
+nota["emitente"]["cnpj"]       # "11222333000181"
+nota["totais"]["valor_total"]  # Decimal("500.00")
+nota["emissao"]                # datetime(2026, 12, 1, 10, 0, tzinfo=...)
+
+for item in nota["itens"]:
+    print(item["descricao"], item["quantidade"], item["impostos"]["icms"]["cst"])
+
+texto = extrair_json("nota.xml", indent=2)  # str com o JSON
+```
+
+A fonte pode ser um caminho (`str` ou `Path`), o conteúdo em `bytes` ou o
+próprio XML em texto:
+
+```python
+extrair(Path("nota.xml"))
+extrair(arquivo_zip.read("nota.xml"))  # bytes
+extrair("<nfeProc ...>...</nfeProc>")  # texto que começa com "<"
+```
+
+### Erros
+
+Todos os erros herdam de `ErroExtratorXML`:
+
+| Exceção | Quando |
+|---|---|
+| `XMLInvalidoError` | Arquivo inexistente, vazio ou XML malformado |
+| `TipoNaoSuportadoError` | XML válido, mas de um tipo que o pacote não reconhece |
+| `ValorInvalidoError` | Número ou data malformado no XML; a mensagem indica a tag |
+
+```python
+from extrator_xml_fiscal import ErroExtratorXML, extrair
+
+try:
+    nota = extrair(caminho)
+except ErroExtratorXML as erro:
+    print(f"{caminho}: {erro}")
+```
+
+### Modo bruto
+
+`extrair_bruto` devolve o XML inteiro como dicionário, sem normalizar: tags e
+atributos com os nomes originais, todos os valores como texto. Use para campos
+que os extratores ainda não cobrem ou para documentos sem extrator (como NFS-e
+de padrões municipais), que vêm com `"tipo": None` em vez de erro.
+
+```python
+from extrator_xml_fiscal import extrair_bruto
+
+r = extrair_bruto("nota.xml")
+r["tipo"]                                       # TipoDocumento.NFE ou None
+r["dados"]["nfeProc"]["NFe"]["infNFe"]["@Id"]   # "NFe3526..."
+```
+
+## Linha de comando
+
+```bash
+extrator-xml-fiscal nota.xml                   # imprime o JSON
+extrator-xml-fiscal nota.xml --indent 2        # JSON formatado
+extrator-xml-fiscal pasta/                     # JSON Lines: um documento por linha
+extrator-xml-fiscal pasta/ -r                  # inclui subpastas
+extrator-xml-fiscal pasta/ -r --saida json/    # um .json por XML, mantendo as subpastas
+extrator-xml-fiscal nota.xml --bruto           # modo bruto
+cat nota.xml | extrator-xml-fiscal -           # lê da entrada padrão
+python -m extrator_xml_fiscal nota.xml         # sem o comando instalado
+```
+
+- Com um único arquivo, a saída é um JSON. Com vários arquivos ou uma pasta, é
+  [JSON Lines](https://jsonlines.org/), e cada linha traz o caminho do XML na
+  chave `arquivo`.
+- Erros de um arquivo vão para a saída de erros sem interromper o lote, e um
+  resumo (`12 processado(s), 1 com erro`) aparece ao final.
+- Código de saída: `0` se tudo deu certo, `1` se algum arquivo falhou, `2` em
+  uso incorreto.
+- A saída é sempre UTF-8, inclusive no console do Windows.
+
+Exemplo: soma do valor das NF-e de uma pasta com [jq](https://jqlang.org/):
+
+```bash
+extrator-xml-fiscal xmls/ | jq -s 'map(select(.tipo == "NFe") | .totais.valor_total | tonumber) | add'
+```
+
+## Documentos suportados
+
+| Documento | `tipo` | O que é extraído |
+|---|---|---|
+| NF-e (modelo 55) | `NFe` | Identificação, emitente, destinatário, itens com ICMS, IPI, PIS, COFINS e IBS/CBS, totais, transporte, cobrança, pagamentos, informações adicionais e protocolo |
+| NFC-e (modelo 65) | `NFCe` | O mesmo da NF-e, mais troco, QR Code e URL de consulta |
+| CT-e (modelo 57) | `CTe` | Identificação, rota, participantes, tomador resolvido, valores e componentes, ICMS, IBS/CBS, carga, documentos transportados e protocolo |
+| CT-e OS (modelo 67) | `CTeOS` | O mesmo do CT-e, com tomador direto e dados do serviço no lugar da carga |
+| MDF-e (modelo 58) | `MDFe` | Identificação, carregamento e percurso, emitente, modal rodoviário detalhado, documentos por município de descarga, seguros, totais, lacres e protocolo |
+| NFS-e Padrão Nacional | `NFSe` | Dados da autorização (número, emitente, valores calculados) e da DPS (prestador, tomador, intermediário, serviço, ISSQN, PIS/COFINS e retenções) |
+| Eventos de NF-e/NFC-e | `EventoNFe` | Cancelamento, carta de correção, manifestação do destinatário etc. |
+| Eventos de CT-e | `EventoCTe` | Cancelamento, carta de correção, comprovante de entrega etc. |
+| Eventos de MDF-e | `EventoMDFe` | Cancelamento, encerramento, inclusão de condutor etc. |
+| Eventos de NFS-e Nacional | `EventoNFSe` | Cancelamento, confirmações e rejeições etc. |
+
+Os documentos podem vir com o protocolo de autorização (`nfeProc`, `cteProc`,
+`procEventoNFe`...) ou só assinados (`NFe`, `CTe`, `evento`...). Sem protocolo,
+o campo `protocolo` (ou `retorno`, nos eventos) é `null`.
+
+Todos os eventos têm o mesmo formato: `tipo_evento`, `descricao`, `chave`,
+`sequencia`, `data_evento`, `autor`, `detalhes` e `retorno`.
+
+### Ainda não cobertos
+
+- **NFS-e de padrões municipais** (ABRASF e outros): use o modo bruto.
+- **NF-e:** notas referenciadas, locais de retirada e entrega, partilha do ICMS
+  por item (DIFAL), importação e exportação, detalhes do IBS/CBS (redução,
+  crédito presumido e monofásico por item).
+- **CT-e:** os modais saem em `dados_modal` como estão no XML.
+- **MDF-e:** os modais aéreo, aquaviário e ferroviário saem em `dados_modal`
+  como estão no XML; pagamento do frete (`infPag`), produtos perigosos e
+  entrega parcial não são extraídos.
+- **NFS-e Nacional:** deduções e reduções e os grupos IBS/CBS saem como estão
+  no XML.
+
+Para qualquer um desses casos, `extrair_bruto` dá acesso a todas as tags.
+
+## Formato da saída
+
+- **Nomes em português**, em `snake_case`: `emitente`, `valor_total`,
+  `base_calculo`.
+- **Valores, alíquotas e quantidades** vêm como `Decimal` em Python e como
+  texto no JSON (`"500.00"`), para não perder precisão nem as casas decimais.
+  Contagens e medidas inteiras (como a tara do veículo) vêm como número.
+- **Datas** vêm como `datetime` (com fuso horário) ou `date` em Python e no
+  formato ISO 8601 no JSON (`"2026-12-01T10:00:00-03:00"`).
+- **Códigos ficam como no XML**, sem tradução: CST, CFOP, NCM, modalidade do
+  frete, forma de pagamento. CNPJ, CPF, CEP e chaves de acesso são texto, para
+  preservar os zeros à esquerda.
+- **Campos ausentes:** os campos principais estão sempre presentes, com `null`
+  quando não existem no XML. Grupos opcionais ausentes são `null`, e listas
+  vazias são `[]`. Nos impostos (ICMS, PIS etc.), só os campos presentes
+  aparecem, junto com o nome do grupo do XML em `grupo` (ex.: `"ICMS00"`).
+
+Exemplo resumido de um item de NFC-e:
+
+```json
+{
+  "numero": "1",
+  "codigo": "P010",
+  "descricao": "CAFE ESPRESSO",
+  "ncm": "21011110",
+  "cfop": "5102",
+  "quantidade": "3.0000",
+  "valor_unitario": "4.5000000000",
+  "valor_total": "13.50",
+  "impostos": {
+    "icms": {
+      "grupo": "ICMS00",
+      "origem": "0",
+      "cst": "00",
+      "base_calculo": "13.50",
+      "aliquota": "18.0000",
+      "valor": "2.43"
+    },
+    "ipi": null,
+    "pis": { "grupo": "PISAliq", "cst": "01", "base_calculo": "13.50", "aliquota": "1.6500", "valor": "0.22" },
+    "cofins": { "grupo": "COFINSAliq", "cst": "01", "base_calculo": "13.50", "aliquota": "7.6000", "valor": "1.03" },
+    "ibs_cbs": null
+  }
+}
+```
+
+## Segurança
+
+XMLs com declarações de entidade (`<!ENTITY ...>`) são rejeitados com
+`XMLInvalidoError`. Documentos fiscais não usam entidades, e isso protege
+contra ataques de XXE e de expansão de entidades ("billion laughs").
 
 ## Desenvolvimento
 
@@ -18,7 +223,38 @@ Requer [uv](https://docs.astral.sh/uv/) e Python 3.12+.
 
 ```bash
 uv sync                 # cria o ambiente e instala as dependências
-uv run pytest           # roda os testes
+uv run pytest           # roda os testes (inclui os doctests de src/)
 uv run ruff check .     # lint
 uv run ruff format .    # formatação
 ```
+
+Estrutura:
+
+```
+src/extrator_xml_fiscal/
+  leitor.py        leitura do XML (xmltodict, sem namespaces)
+  detector.py      identifica o tipo do documento
+  conversores.py   texto -> Decimal, int, datetime, date
+  serializacao.py  JSON
+  cli.py           linha de comando
+  extratores/      um módulo por documento (nfe, cte, mdfe, nfse, evento, evento_nfse)
+tests/
+  fixtures/        XMLs sintéticos usados nos testes
+```
+
+Para adicionar um documento: crie uma classe que herda de `Extrator` em
+`extratores/`, defina `tipos` (e `force_list`, se houver tags repetíveis),
+implemente `extrair`, decore com `@registrar` e importe o módulo em
+`extratores/__init__.py`.
+
+### Fixtures e fidelidade ao leiaute
+
+Os XMLs de teste são **sintéticos**, com CNPJs e chaves fictícios. **Nunca
+adicione XMLs reais ao repositório**, porque eles contêm dados de empresas e
+pessoas (veja [tests/fixtures/README.md](tests/fixtures/README.md)).
+
+Os extratores e as fixtures seguem os leiautes oficiais (NF-e 4.00, CT-e 4.00,
+MDF-e 3.00, NFS-e Nacional 1.00 e as notas técnicas da Reforma Tributária),
+mas **ainda não foram validados contra os XSD oficiais**. Divergências em
+documentos reais são esperadas, principalmente na NFS-e Nacional e nos grupos
+de IBS/CBS, cujos leiautes mudaram recentemente.
