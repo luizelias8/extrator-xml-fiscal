@@ -46,10 +46,10 @@ from extrator_xml_fiscal import extrair, extrair_json
 
 nota = extrair("nota.xml")
 
-nota["tipo"]                   # TipoDocumento.NFE (compara com "NFe")
-nota["emitente"]["cnpj"]       # "11222333000181"
+nota["tipo"]  # TipoDocumento.NFE (compara com "NFe")
+nota["emitente"]["cnpj"]  # "11222333000181"
 nota["totais"]["valor_total"]  # Decimal("500.00")
-nota["emissao"]                # datetime(2026, 12, 1, 10, 0, tzinfo=...)
+nota["emissao"]  # datetime(2026, 12, 1, 10, 0, tzinfo=...)
 
 for item in nota["itens"]:
     print(item["descricao"], item["quantidade"], item["impostos"]["icms"]["cst"])
@@ -96,8 +96,8 @@ de padrões municipais), que vêm com `"tipo": None` em vez de erro.
 from extrator_xml_fiscal import extrair_bruto
 
 r = extrair_bruto("nota.xml")
-r["tipo"]                                       # TipoDocumento.NFE ou None
-r["dados"]["nfeProc"]["NFe"]["infNFe"]["@Id"]   # "NFe3526..."
+r["tipo"]  # TipoDocumento.NFE ou None
+r["dados"]["nfeProc"]["NFe"]["infNFe"]["@Id"]  # "NFe3526..."
 ```
 
 ## Linha de comando
