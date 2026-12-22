@@ -38,8 +38,14 @@ def _remover_xmlns(caminho: list, chave: str, valor: Any) -> tuple[str, Any] | N
     return chave, valor
 
 
-def _obter_bytes(fonte: FonteXML) -> bytes:
-    """Converte a fonte (caminho, bytes ou texto XML) em bytes."""
+def obter_bytes(fonte: FonteXML) -> bytes:
+    """Converte a fonte (caminho, bytes ou texto XML) em bytes.
+
+    Útil para ler o arquivo do disco uma única vez e parseá-lo mais de uma vez.
+
+    Raises:
+        XMLInvalidoError: se a fonte for um caminho e o arquivo não puder ser lido.
+    """
     if isinstance(fonte, bytes):
         return fonte
     if isinstance(fonte, str) and fonte.lstrip("\ufeff \t\r\n").startswith("<"):
@@ -80,7 +86,7 @@ def ler_xml(fonte: FonteXML, force_list: Iterable[str] = ()) -> dict[str, Any]:
     Raises:
         XMLInvalidoError: se o arquivo não puder ser lido ou o XML for inválido.
     """
-    conteudo = _limpar_inicio(_obter_bytes(fonte))
+    conteudo = _limpar_inicio(obter_bytes(fonte))
     if not conteudo:
         raise XMLInvalidoError("O conteúdo do XML está vazio.")
 
