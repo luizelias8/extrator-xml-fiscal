@@ -30,16 +30,19 @@ O tipo do documento é detectado automaticamente: basta passar o arquivo.
 Requer Python 3.12 ou superior. A única dependência é o
 [xmltodict](https://github.com/martinblech/xmltodict).
 
-A versão 2.0.0 ainda não foi publicada no PyPI, onde a mais recente é a
-1.8.0, da série antiga. Até lá, instale direto do GitHub:
-
 ```bash
 # como dependência de outro projeto
-uv add git+https://github.com/luizelias8/extrator-xml-fiscal
-pip install git+https://github.com/luizelias8/extrator-xml-fiscal
+uv add extrator-xml-fiscal
+pip install extrator-xml-fiscal
 
 # só a ferramenta de linha de comando, isolada
-uv tool install git+https://github.com/luizelias8/extrator-xml-fiscal
+uv tool install extrator-xml-fiscal
+```
+
+Para a versão em desenvolvimento, direto do GitHub:
+
+```bash
+pip install git+https://github.com/luizelias8/extrator-xml-fiscal
 ```
 
 ## Migrando da 1.x
