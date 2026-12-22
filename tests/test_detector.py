@@ -21,6 +21,8 @@ from extrator_xml_fiscal.leitor import ler_xml
         ("eventos/evento_cte_cancelamento.xml", TipoDocumento.EVENTO_CTE),
         ("eventos/evento_mdfe_encerramento.xml", TipoDocumento.EVENTO_MDFE),
         ("eventos/evento_nfse_cancelamento.xml", TipoDocumento.EVENTO_NFSE),
+        ("inutilizacao/inut_nfe_pedido.xml", TipoDocumento.INUTILIZACAO_NFE),
+        ("inutilizacao/inut_nfe_retorno.xml", TipoDocumento.INUTILIZACAO_NFE),
     ],
 )
 def test_detecta_tipo_das_fixtures(fixture_xml, fixture, tipo):
@@ -36,6 +38,7 @@ def test_detecta_tipo_das_fixtures(fixture_xml, fixture, tipo):
         ("<MDFe><infMDFe/></MDFe>", TipoDocumento.MDFE),
         ("<eventoCTe><infEvento/></eventoCTe>", TipoDocumento.EVENTO_CTE),
         ("<procEventoMDFe><eventoMDFe/></procEventoMDFe>", TipoDocumento.EVENTO_MDFE),
+        ("<procInutNFe><inutNFe/></procInutNFe>", TipoDocumento.INUTILIZACAO_NFE),
         ("<evento><infEvento><chNFe>1</chNFe></infEvento></evento>", TipoDocumento.EVENTO_NFE),
         (
             '<evento><infEvento><pedRegEvento versao="1.00"/></infEvento></evento>',

@@ -20,6 +20,7 @@ class TipoDocumento(StrEnum):
     EVENTO_CTE = "EventoCTe"
     EVENTO_MDFE = "EventoMDFe"
     EVENTO_NFSE = "EventoNFSe"
+    INUTILIZACAO_NFE = "InutilizacaoNFe"
 
 
 # Raízes cujo tipo não depende do conteúdo. Cada documento pode vir
@@ -39,6 +40,10 @@ _TIPO_POR_RAIZ: dict[str, TipoDocumento] = {
     "eventoMDFe": TipoDocumento.EVENTO_MDFE,
     # Pedido de registro de evento da NFS-e Nacional, antes do processamento.
     "pedRegEvento": TipoDocumento.EVENTO_NFSE,
+    # Inutilização de numeração: pedido, resposta da SEFAZ ou os dois juntos.
+    "inutNFe": TipoDocumento.INUTILIZACAO_NFE,
+    "retInutNFe": TipoDocumento.INUTILIZACAO_NFE,
+    "procInutNFe": TipoDocumento.INUTILIZACAO_NFE,
 }
 
 # NF-e e NFC-e compartilham o mesmo leiaute; só o modelo (ide/mod) as diferencia.

@@ -30,6 +30,8 @@ e não correspondem a documentos fiscais reais.
 | `eventos/evento_cte_cancelamento.xml` | Cancelamento de CT-e (110111) |
 | `eventos/evento_mdfe_encerramento.xml` | Encerramento de MDF-e (110112) |
 | `eventos/evento_nfse_cancelamento.xml` | Cancelamento de NFS-e Nacional (101101) |
+| `inutilizacao/inut_nfe_pedido.xml` | Pedido de inutilização dos números 1240 a 1242 da série 1 (raiz `inutNFe`) |
+| `inutilizacao/inut_nfe_retorno.xml` | Resposta da SEFAZ homologando essa inutilização (raiz `retInutNFe`) |
 
 ## Fidelidade ao leiaute
 

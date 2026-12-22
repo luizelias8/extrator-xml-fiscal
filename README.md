@@ -178,6 +178,7 @@ extrator-xml-fiscal xmls/ | jq -s 'map(select(.tipo == "NFe") | .totais.valor_to
 | Eventos de CT-e | `EventoCTe` | Cancelamento, carta de correção, comprovante de entrega etc. |
 | Eventos de MDF-e | `EventoMDFe` | Cancelamento, encerramento, inclusão de condutor etc. |
 | Eventos de NFS-e Nacional | `EventoNFSe` | Cancelamento, confirmações e rejeições etc. |
+| Inutilização de numeração de NF-e/NFC-e | `InutilizacaoNFe` | CNPJ, modelo, série, faixa de números, ano e justificativa, mais a resposta da SEFAZ em `retorno` |
 
 Os documentos podem vir com o protocolo de autorização (`nfeProc`, `cteProc`,
 `procEventoNFe`...) ou só assinados (`NFe`, `CTe`, `evento`...). Sem protocolo,

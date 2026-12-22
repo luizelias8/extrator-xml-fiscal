@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<inutNFe xmlns="http://www.portalfiscal.inf.br/nfe" versao="4.00">
+  <infInut Id="ID35261122233300018155001000001240000001242">
+    <tpAmb>1</tpAmb>
+    <xServ>INUTILIZAR</xServ>
+    <cUF>35</cUF>
+    <ano>26</ano>
+    <CNPJ>11222333000181</CNPJ>
+    <mod>55</mod>
+    <serie>1</serie>
+    <nNFIni>1240</nNFIni>
+    <nNFFin>1242</nNFFin>
+    <xJust>FALHA FICTICIA NO SISTEMA EMISSOR PULOU A NUMERACAO</xJust>
+  </infInut>
+  <Signature xmlns="http://www.w3.org/2000/09/xmldsig#">
+    <SignedInfo>
+      <Reference URI="#ID35261122233300018155001000001240000001242">
+        <DigestValue>RklDVElDSU8tRElHRVNULUlOVVQ=</DigestValue>
+      </Reference>
+    </SignedInfo>
+    <SignatureValue>RklDVElDSU8tQVNTSU5BVFVSQQ==</SignatureValue>
+  </Signature>
+</inutNFe>

@@ -18,6 +18,8 @@ RAIZES_ESPERADAS = {
     "eventos/evento_cte_cancelamento.xml": "procEventoCTe",
     "eventos/evento_mdfe_encerramento.xml": "procEventoMDFe",
     "eventos/evento_nfse_cancelamento.xml": "evento",
+    "inutilizacao/inut_nfe_pedido.xml": "inutNFe",
+    "inutilizacao/inut_nfe_retorno.xml": "retInutNFe",
 }
 
 

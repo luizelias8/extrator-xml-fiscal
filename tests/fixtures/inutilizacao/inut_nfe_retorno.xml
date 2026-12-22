@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<retInutNFe xmlns="http://www.portalfiscal.inf.br/nfe" versao="4.00">
+  <infInut Id="ID135260000012345">
+    <tpAmb>1</tpAmb>
+    <verAplic>SP_NFE_FICTICIO</verAplic>
+    <cStat>102</cStat>
+    <xMotivo>Inutilizacao de numero homologado</xMotivo>
+    <cUF>35</cUF>
+    <ano>26</ano>
+    <CNPJ>11222333000181</CNPJ>
+    <mod>55</mod>
+    <serie>1</serie>
+    <nNFIni>1240</nNFIni>
+    <nNFFin>1242</nNFFin>
+    <dhRecbto>2026-12-10T08:30:00-03:00</dhRecbto>
+    <nProt>135260000012345</nProt>
+  </infInut>
+</retInutNFe>
