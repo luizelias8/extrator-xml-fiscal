@@ -1,0 +1,6 @@
+# Normaliza finais de linha para LF no repositório
+* text=auto eol=lf
+
+# XMLs fiscais sempre em LF, para não alterar o conteúdo das fixtures
+*.xml text eol=lf
+*.xsd text eol=lf

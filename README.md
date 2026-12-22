@@ -17,6 +17,8 @@ Pacote Python para extrair dados de XMLs fiscais brasileiros e devolvê-los em J
 Requer [uv](https://docs.astral.sh/uv/) e Python 3.12+.
 
 ```bash
-uv sync
-uv run extrator-xml-fiscal
+uv sync                 # cria o ambiente e instala as dependências
+uv run pytest           # roda os testes
+uv run ruff check .     # lint
+uv run ruff format .    # formatação
 ```
