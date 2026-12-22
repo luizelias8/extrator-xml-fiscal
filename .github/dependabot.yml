@@ -1,0 +1,7 @@
+version: 2
+updates:
+  # Mantém as actions do CI atualizadas (o setup-uv é fixado em versão exata).
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
