@@ -124,3 +124,24 @@ def test_executa_como_modulo(fixture_xml):
     )
     dados = json.loads(resultado.stdout.decode("utf-8"))
     assert dados["tipo"] == "NFe"
+
+
+def test_bruto_arquivo_unico(fixture_xml, capsys):
+    assert main([str(fixture_xml(NFE)), "--bruto"]) == 0
+    dados = json.loads(capsys.readouterr().out)
+    assert dados["tipo"] == "NFe"
+    assert dados["dados"]["nfeProc"]["NFe"]["infNFe"]["ide"]["nNF"] == "1234"
+
+
+def test_bruto_aceita_documento_sem_extrator(pasta_xmls, capsys):
+    (pasta_xmls / "c_abrasf.xml").write_text(
+        "<CompNfse><Nfse><Numero>10</Numero></Nfse></CompNfse>", encoding="utf-8"
+    )
+    assert main([str(pasta_xmls), "--bruto"]) == 0
+    linhas = _linhas_json(capsys.readouterr().out)
+    assert [(linha["tipo"], list(linha)) for linha in linhas] == [
+        ("NFe", ["arquivo", "tipo", "dados"]),
+        ("CTe", ["arquivo", "tipo", "dados"]),
+        (None, ["arquivo", "tipo", "dados"]),
+    ]
+    assert linhas[2]["dados"] == {"CompNfse": {"Nfse": {"Numero": "10"}}}

@@ -20,6 +20,7 @@ __all__ = [
     "ValorInvalidoError",
     "XMLInvalidoError",
     "extrair",
+    "extrair_bruto",
     "extrair_json",
 ]
 
@@ -50,6 +51,38 @@ def extrair(fonte: FonteXML) -> dict[str, Any]:
     dados = ler_xml(conteudo, force_list=extrator.force_list)
 
     return {"tipo": tipo, **extrator.extrair(dados)}
+
+
+def extrair_bruto(fonte: FonteXML) -> dict[str, Any]:
+    """Lê um XML fiscal sem normalizar: devolve o dicionário completo do xmltodict.
+
+    Serve para campos que os extratores ainda não cobrem e para documentos sem
+    extrator (ex.: NFS-e de padrões municipais). As tags mantêm os nomes do XML,
+    os atributos vêm com `@` (ex.: `@versao`) e todos os valores são texto; só os
+    prefixos e as declarações de namespace são removidos.
+
+    Returns:
+        `{"tipo": TipoDocumento | None, "dados": {...}}`. O tipo é `None` quando
+        o documento não é reconhecido, o que aqui não é erro. Para tipos com
+        extrator, as tags repetíveis (ex.: `det`) vêm sempre como lista, como
+        na extração normal.
+
+    Raises:
+        XMLInvalidoError: se o XML não puder ser lido.
+    """
+    conteudo = obter_bytes(fonte)
+    dados = ler_xml(conteudo)
+    # No modo bruto, tipo desconhecido ou sem extrator não é erro.
+    tipo: TipoDocumento | None = None
+    force_list: tuple[str, ...] = ()
+    try:
+        tipo = detectar_tipo(dados)
+        force_list = obter_extrator(tipo).force_list
+    except TipoNaoSuportadoError:
+        pass
+    if force_list:
+        dados = ler_xml(conteudo, force_list=force_list)
+    return {"tipo": tipo, "dados": dados}
 
 
 def extrair_json(fonte: FonteXML, indent: int | None = None) -> str:

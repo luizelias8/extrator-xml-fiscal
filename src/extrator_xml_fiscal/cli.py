@@ -4,6 +4,7 @@ Exemplos:
 
     extrator-xml-fiscal nota.xml                  # JSON na saída padrão
     extrator-xml-fiscal nota.xml --indent 2       # JSON formatado
+    extrator-xml-fiscal nota.xml --bruto          # todas as tags do XML, sem normalizar
     extrator-xml-fiscal pasta/                    # um JSON por linha (JSON Lines)
     extrator-xml-fiscal pasta/ -r --saida json/   # um .json por XML, com subpastas
     cat nota.xml | extrator-xml-fiscal -          # XML pela entrada padrão
@@ -20,7 +21,7 @@ from importlib.metadata import PackageNotFoundError, version
 from pathlib import Path
 from typing import TextIO
 
-from extrator_xml_fiscal import extrair
+from extrator_xml_fiscal import extrair, extrair_bruto
 from extrator_xml_fiscal.erros import ErroExtratorXML
 from extrator_xml_fiscal.serializacao import para_json
 
@@ -84,6 +85,14 @@ def _criar_parser() -> argparse.ArgumentParser:
         metavar="N",
         help="formata o JSON com N espaços (ignorado na saída JSON Lines)",
     )
+    parser.add_argument(
+        "--bruto",
+        action="store_true",
+        help=(
+            "entrega todas as tags do XML como estão, sem normalizar, no formato "
+            '{"tipo": ..., "dados": {...}}; aceita também documentos sem extrator'
+        ),
+    )
     parser.add_argument("--version", action="version", version=f"%(prog)s {_versao()}")
     return parser
 
@@ -140,7 +149,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             continue
         try:
             fonte = sys.stdin.buffer.read() if entrada.origem is None else entrada.origem
-            dados = extrair(fonte)
+            dados = (extrair_bruto if args.bruto else extrair)(fonte)
         except ErroExtratorXML as erro:
             print(f"erro: {entrada.nome}: {erro}", file=sys.stderr)
             falhas += 1
