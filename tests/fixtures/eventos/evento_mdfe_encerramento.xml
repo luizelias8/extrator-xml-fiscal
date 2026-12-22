@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<procEventoMDFe xmlns="http://www.portalfiscal.inf.br/mdfe" versao="3.00">
+  <eventoMDFe versao="3.00">
+    <infEvento Id="ID1101123526127788899900018158001000000045145678901901">
+      <cOrgao>35</cOrgao>
+      <tpAmb>1</tpAmb>
+      <CNPJ>77888999000181</CNPJ>
+      <chMDFe>35261277888999000181580010000000451456789019</chMDFe>
+      <dhEvento>2026-12-02T09:00:00-03:00</dhEvento>
+      <tpEvento>110112</tpEvento>
+      <nSeqEvento>1</nSeqEvento>
+      <detEvento versaoEvento="3.00">
+        <evEncMDFe>
+          <descEvento>Encerramento</descEvento>
+          <nProt>935260000000200</nProt>
+          <dtEnc>2026-12-02</dtEnc>
+          <cUF>31</cUF>
+          <cMun>3106200</cMun>
+        </evEncMDFe>
+      </detEvento>
+    </infEvento>
+    <Signature xmlns="http://www.w3.org/2000/09/xmldsig#">
+      <SignedInfo>
+        <Reference URI="#ID1101123526127788899900018158001000000045145678901901">
+          <DigestValue>RklDVElDSU8tRElHRVNULUVOQw==</DigestValue>
+        </Reference>
+      </SignedInfo>
+      <SignatureValue>RklDVElDSU8tQVNTSU5BVFVSQQ==</SignatureValue>
+    </Signature>
+  </eventoMDFe>
+  <retEventoMDFe versao="3.00">
+    <infEvento>
+      <tpAmb>1</tpAmb>
+      <verAplic>RS20261202</verAplic>
+      <cOrgao>35</cOrgao>
+      <cStat>135</cStat>
+      <xMotivo>Evento registrado e vinculado a MDF-e</xMotivo>
+      <chMDFe>35261277888999000181580010000000451456789019</chMDFe>
+      <tpEvento>110112</tpEvento>
+      <xEvento>Encerramento</xEvento>
+      <nSeqEvento>1</nSeqEvento>
+      <dhRegEvento>2026-12-02T09:00:02-03:00</dhRegEvento>
+      <nProt>935260000000201</nProt>
+    </infEvento>
+  </retEventoMDFe>
+</procEventoMDFe>

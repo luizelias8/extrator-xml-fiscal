@@ -18,6 +18,7 @@ from extrator_xml_fiscal.leitor import ler_xml
         ("eventos/evento_nfe_carta_correcao.xml", TipoDocumento.EVENTO_NFE),
         ("eventos/evento_nfe_ciencia_operacao.xml", TipoDocumento.EVENTO_NFE),
         ("eventos/evento_cte_cancelamento.xml", TipoDocumento.EVENTO_CTE),
+        ("eventos/evento_mdfe_encerramento.xml", TipoDocumento.EVENTO_MDFE),
     ],
 )
 def test_detecta_tipo_das_fixtures(fixture_xml, fixture, tipo):

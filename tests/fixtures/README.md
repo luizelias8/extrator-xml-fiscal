@@ -27,6 +27,7 @@ e não correspondem a documentos fiscais reais.
 | `eventos/evento_nfe_carta_correcao.xml` | Carta de Correção de NF-e (110110) |
 | `eventos/evento_nfe_ciencia_operacao.xml` | Ciência da Operação, manifestação do destinatário (210210) |
 | `eventos/evento_cte_cancelamento.xml` | Cancelamento de CT-e (110111) |
+| `eventos/evento_mdfe_encerramento.xml` | Encerramento de MDF-e (110112) |
 
 ## Fidelidade ao leiaute
 
