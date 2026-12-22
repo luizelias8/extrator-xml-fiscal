@@ -20,24 +20,55 @@ $ extrator-xml-fiscal nota.xml --indent 2
 
 O tipo do documento é detectado automaticamente: basta passar o arquivo.
 
-> Projeto em desenvolvimento (versão 0.1.0), ainda não publicado no PyPI.
+> **Versão 2.0.0**: reescrita completa, incompatível com a série 1.x. Veja
+> [Migrando da 1.x](#migrando-da-1x).
 
 ## Instalação
 
 Requer Python 3.12 ou superior. A única dependência é o
 [xmltodict](https://github.com/martinblech/xmltodict).
 
-Enquanto o pacote não está no PyPI, instale a partir de uma cópia local do
-repositório:
+A versão 2.0.0 ainda não foi publicada no PyPI, onde a mais recente é a
+1.8.0, da série antiga. Até lá, instale direto do GitHub:
 
 ```bash
 # como dependência de outro projeto
-uv add /caminho/para/extrator-xml-fiscal
-pip install /caminho/para/extrator-xml-fiscal
+uv add git+https://github.com/luizelias8/extrator-xml-fiscal
+pip install git+https://github.com/luizelias8/extrator-xml-fiscal
 
 # só a ferramenta de linha de comando, isolada
-uv tool install /caminho/para/extrator-xml-fiscal
+uv tool install git+https://github.com/luizelias8/extrator-xml-fiscal
 ```
+
+## Migrando da 1.x
+
+A 2.0.0 é uma reescrita: o nome do pacote e do módulo (`extrator_xml_fiscal`)
+continuam os mesmos, mas a API e os nomes dos campos mudaram.
+
+| 1.x | 2.0 |
+|---|---|
+| `ExtratorNFe().processar_arquivo("nota.xml")` | `extrair("nota.xml")` |
+| Uma classe por documento ou evento | Uma função só, que detecta o tipo |
+| `dados["tipo_documento"] == "NFE"` | `dados["tipo"] == "NFe"` |
+| `dados["identificacao"]["numero_nf"]` | `dados["numero"]` |
+| `dados["emitente"]["razao_social"]` | `dados["emitente"]["nome"]` |
+| `dados["produtos"]` | `dados["itens"]` |
+| Valores como texto | Valores como `Decimal`, datas como `datetime` |
+
+Quem ainda depende da API antiga deve fixar a versão:
+
+```bash
+pip install "extrator-xml-fiscal<2"
+```
+
+O código da série 1.x continua disponível na branch
+[`v1.x`](https://github.com/luizelias8/extrator-xml-fiscal/tree/v1.x) e na tag
+`v1.8.0`.
+
+Alguns grupos que a 1.x extraía da NF-e ainda não têm equivalente normalizado
+na 2.0 (veículo, medicamento, combustível, rastreabilidade, exportação por item
+e local de entrega). Até lá, eles estão disponíveis pelo
+[modo bruto](#modo-bruto).
 
 ## Uso em Python
 
@@ -258,3 +289,7 @@ MDF-e 3.00, NFS-e Nacional 1.00 e as notas técnicas da Reforma Tributária),
 mas **ainda não foram validados contra os XSD oficiais**. Divergências em
 documentos reais são esperadas, principalmente na NFS-e Nacional e nos grupos
 de IBS/CBS, cujos leiautes mudaram recentemente.
+
+## Licença
+
+[MIT](LICENSE).
