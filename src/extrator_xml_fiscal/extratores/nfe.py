@@ -9,6 +9,7 @@ from typing import Any
 from extrator_xml_fiscal.conversores import data, data_hora, decimal, para_decimal
 from extrator_xml_fiscal.detector import TipoDocumento
 from extrator_xml_fiscal.extratores.base import Extrator, registrar
+from extrator_xml_fiscal.extratores.comum import ibs_cbs, imposto_com_grupo, opcional, participante
 from extrator_xml_fiscal.utilitarios import grupo_por_prefixo, mapear, pegar
 
 # --- Identificação (ide) -----------------------------------------------------
@@ -36,20 +37,6 @@ IDE = {
 }
 
 # --- Participantes -----------------------------------------------------------
-
-ENDERECO = {
-    "logradouro": "xLgr",
-    "numero": "nro",
-    "complemento": "xCpl",
-    "bairro": "xBairro",
-    "codigo_municipio": "cMun",
-    "municipio": "xMun",
-    "uf": "UF",
-    "cep": "CEP",
-    "codigo_pais": "cPais",
-    "pais": "xPais",
-    "telefone": "fone",
-}
 
 EMITENTE = {
     "cnpj": "CNPJ",
@@ -264,28 +251,6 @@ PROTOCOLO = {
 }
 
 
-def _participante(dados: Any, campos: dict[str, str], tag_endereco: str) -> dict | None:
-    if dados is None:
-        return None
-    return {
-        **mapear(dados, campos),
-        "endereco": _opcional(pegar(dados, tag_endereco), ENDERECO),
-    }
-
-
-def _opcional(dados: Any, campos: dict[str, str]) -> dict | None:
-    """Mapeia um grupo opcional: `None` se o grupo não existir no XML."""
-    return None if dados is None else mapear(dados, campos)
-
-
-def _imposto_com_grupo(dados: Any, prefixo: str, campos: dict[str, str]) -> dict | None:
-    """Mapeia impostos cujo conteúdo fica num grupo de escolha (ICMS00, PISAliq...)."""
-    nome, grupo = grupo_por_prefixo(dados, prefixo)
-    if nome is None:
-        return None
-    return {"grupo": nome, **mapear(grupo, campos, omitir_ausentes=True)}
-
-
 def _ipi(dados: Any) -> dict | None:
     if dados is None:
         return None
@@ -297,28 +262,6 @@ def _ipi(dados: Any) -> dict | None:
     }
 
 
-def _ibs_cbs_item(dados: Any) -> dict | None:
-    """Grupo IBSCBS do item (Reforma Tributária, NT 2025.002)."""
-    if dados is None:
-        return None
-    grupo = pegar(dados, "gIBSCBS")
-    return {
-        "cst": pegar(dados, "CST"),
-        "classificacao_tributaria": pegar(dados, "cClassTrib"),
-        "base_calculo": para_decimal(pegar(grupo, "vBC")),
-        "ibs_uf": _opcional(
-            pegar(grupo, "gIBSUF"), {"aliquota": decimal("pIBSUF"), "valor": decimal("vIBSUF")}
-        ),
-        "ibs_municipal": _opcional(
-            pegar(grupo, "gIBSMun"), {"aliquota": decimal("pIBSMun"), "valor": decimal("vIBSMun")}
-        ),
-        "ibs": para_decimal(pegar(grupo, "vIBS")),
-        "cbs": _opcional(
-            pegar(grupo, "gCBS"), {"aliquota": decimal("pCBS"), "valor": decimal("vCBS")}
-        ),
-    }
-
-
 def _item(det: dict) -> dict:
     imposto = pegar(det, "imposto")
     return {
@@ -327,11 +270,11 @@ def _item(det: dict) -> dict:
         "informacoes_adicionais": pegar(det, "infAdProd"),
         "impostos": {
             "tributos_aproximados": para_decimal(pegar(imposto, "vTotTrib")),
-            "icms": _imposto_com_grupo(pegar(imposto, "ICMS"), "ICMS", ICMS),
+            "icms": imposto_com_grupo(pegar(imposto, "ICMS"), "ICMS", ICMS),
             "ipi": _ipi(pegar(imposto, "IPI")),
-            "pis": _imposto_com_grupo(pegar(imposto, "PIS"), "PIS", PIS),
-            "cofins": _imposto_com_grupo(pegar(imposto, "COFINS"), "COFINS", COFINS),
-            "ibs_cbs": _ibs_cbs_item(pegar(imposto, "IBSCBS")),
+            "pis": imposto_com_grupo(pegar(imposto, "PIS"), "PIS", PIS),
+            "cofins": imposto_com_grupo(pegar(imposto, "COFINS"), "COFINS", COFINS),
+            "ibs_cbs": ibs_cbs(pegar(imposto, "IBSCBS")),
         },
     }
 
@@ -340,10 +283,10 @@ def _totais_ibs(gibs: Any) -> dict | None:
     if gibs is None:
         return None
     return {
-        "uf": _opcional(
+        "uf": opcional(
             pegar(gibs, "gIBSUF"), {**TOTAIS_IBS_CBS_ESFERA, "valor": decimal("vIBSUF")}
         ),
-        "municipal": _opcional(
+        "municipal": opcional(
             pegar(gibs, "gIBSMun"), {**TOTAIS_IBS_CBS_ESFERA, "valor": decimal("vIBSMun")}
         ),
         "valor": para_decimal(pegar(gibs, "vIBS")),
@@ -358,7 +301,7 @@ def _totais_ibs_cbs(dados: Any) -> dict | None:
     return {
         "base_calculo": para_decimal(pegar(dados, "vBCIBSCBS")),
         "ibs": _totais_ibs(pegar(dados, "gIBS")),
-        "cbs": _opcional(
+        "cbs": opcional(
             pegar(dados, "gCBS"),
             {**TOTAIS_IBS_CBS_ESFERA, "valor": decimal("vCBS"), **TOTAIS_CREDITO_PRESUMIDO},
         ),
@@ -370,8 +313,8 @@ def _transporte(dados: Any) -> dict | None:
         return None
     return {
         "modalidade_frete": pegar(dados, "modFrete"),
-        "transportadora": _opcional(pegar(dados, "transporta"), TRANSPORTADORA),
-        "veiculo": _opcional(pegar(dados, "veicTransp"), VEICULO),
+        "transportadora": opcional(pegar(dados, "transporta"), TRANSPORTADORA),
+        "veiculo": opcional(pegar(dados, "veicTransp"), VEICULO),
         "volumes": [mapear(vol, VOLUME) for vol in pegar(dados, "vol", padrao=[])],
     }
 
@@ -380,13 +323,13 @@ def _cobranca(dados: Any) -> dict | None:
     if dados is None:
         return None
     return {
-        "fatura": _opcional(pegar(dados, "fat"), FATURA),
+        "fatura": opcional(pegar(dados, "fat"), FATURA),
         "duplicatas": [mapear(dup, DUPLICATA) for dup in pegar(dados, "dup", padrao=[])],
     }
 
 
 def _pagamento(det_pag: dict) -> dict:
-    return {**mapear(det_pag, PAGAMENTO), "cartao": _opcional(pegar(det_pag, "card"), CARTAO)}
+    return {**mapear(det_pag, PAGAMENTO), "cartao": opcional(pegar(det_pag, "card"), CARTAO)}
 
 
 @registrar
@@ -408,8 +351,8 @@ class ExtratorNFe(Extrator):
             "versao": pegar(inf, "@versao"),
             "chave": pegar(inf, "@Id", padrao="").removeprefix("NFe") or None,
             **mapear(pegar(inf, "ide"), IDE),
-            "emitente": _participante(pegar(inf, "emit"), EMITENTE, "enderEmit"),
-            "destinatario": _participante(pegar(inf, "dest"), DESTINATARIO, "enderDest"),
+            "emitente": participante(pegar(inf, "emit"), EMITENTE, "enderEmit"),
+            "destinatario": participante(pegar(inf, "dest"), DESTINATARIO, "enderDest"),
             "itens": [_item(det) for det in pegar(inf, "det", padrao=[])],
             "totais": {
                 **mapear(pegar(total, "ICMSTot"), TOTAIS_ICMS),
@@ -419,10 +362,10 @@ class ExtratorNFe(Extrator):
             "cobranca": _cobranca(pegar(inf, "cobr")),
             "pagamentos": [_pagamento(p) for p in pegar(pag, "detPag", padrao=[])],
             "troco": para_decimal(pegar(pag, "vTroco")),
-            "informacoes_adicionais": _opcional(
+            "informacoes_adicionais": opcional(
                 pegar(inf, "infAdic"), {"contribuinte": "infCpl", "fisco": "infAdFisco"}
             ),
             "qr_code": pegar(supl, "qrCode"),
             "url_consulta": pegar(supl, "urlChave"),
-            "protocolo": _opcional(pegar(proc, "protNFe", "infProt"), PROTOCOLO),
+            "protocolo": opcional(pegar(proc, "protNFe", "infProt"), PROTOCOLO),
         }
