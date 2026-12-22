@@ -1,6 +1,6 @@
 [project]
 name = "extrator-xml-fiscal"
-version = "2.0.0"
+version = "2.1.0"
 description = "Extrai dados de XMLs fiscais brasileiros (NF-e, NFC-e, CT-e, MDF-e, NFS-e e eventos) para JSON"
 readme = "README.md"
 authors = [
