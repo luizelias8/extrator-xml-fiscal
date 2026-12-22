@@ -60,7 +60,3 @@ def extrair_json(fonte: FonteXML, indent: int | None = None) -> str:
     que `extrair`.
     """
     return para_json(extrair(fonte), indent=indent)
-
-
-def main() -> None:
-    print("Hello from extrator-xml-fiscal!")
