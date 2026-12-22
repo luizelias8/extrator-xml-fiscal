@@ -1,0 +1,17 @@
+[project]
+name = "extrator-xml-fiscal"
+version = "0.1.0"
+description = "Extrai dados de XMLs fiscais brasileiros (NF-e, NFC-e, CT-e, MDF-e, NFS-e e eventos) para JSON"
+readme = "README.md"
+authors = [
+    { name = "luizelias8", email = "luizelias8@gmail.com" }
+]
+requires-python = ">=3.12"
+dependencies = []
+
+[project.scripts]
+extrator-xml-fiscal = "extrator_xml_fiscal:main"
+
+[build-system]
+requires = ["uv_build>=0.9.11,<0.10.0"]
+build-backend = "uv_build"
