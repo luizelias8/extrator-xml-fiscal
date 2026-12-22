@@ -50,6 +50,11 @@ def test_valores_calculados(nfse):
     assert nfse["valores"]["valor_issqn"] == Decimal("20.00")
     assert nfse["valores"]["total_retencoes"] == Decimal("15.00")
     assert nfse["valores"]["valor_liquido"] == Decimal("985.00")
+    assert nfse["valores"]["outras_informacoes"] == "VALORES CALCULADOS PELO EMISSOR FICTICIO"
+
+
+def test_outras_informacoes(nfse):
+    assert nfse["outras_informacoes"] == "NFS-E FICTICIA PARA TESTES"
 
 
 def test_dps(nfse):

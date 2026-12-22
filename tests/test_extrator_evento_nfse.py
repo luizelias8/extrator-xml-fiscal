@@ -17,6 +17,7 @@ def test_cancelamento(fixture_xml):
     assert evento["sequencia"] == "1"
     assert evento["data_evento"] == datetime(2026, 12, 6, 9, 0, tzinfo=BRASILIA)
     assert evento["ambiente"] == "1"
+    assert evento["versao_aplicativo"] == "EMISSOR FICTICIO 1.0"
     assert evento["autor"] == {"cnpj": "11222333000181", "cpf": None}
     assert evento["detalhes"] == {
         "codigo_motivo": "1",

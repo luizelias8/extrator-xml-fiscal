@@ -95,6 +95,8 @@ class ExtratorEventoNFSe(Extrator):
             "sequencia": pegar(inf, "nPedRegEvento"),
             "data_evento": data_hora("dhEvento").ler(pegar(inf, "dhEvento")),
             "ambiente": pegar(inf, "tpAmb"),
+            # Aplicativo de quem enviou o pedido; o da Sefin fica em `retorno`.
+            "versao_aplicativo": pegar(inf, "verAplic"),
             "autor": mapear(inf, AUTOR),
             "detalhes": _detalhes(grupo),
             "retorno": _retorno(registro),

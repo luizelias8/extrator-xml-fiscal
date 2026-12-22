@@ -68,6 +68,7 @@ VALORES_NFSE = {
     "calculo_deducao_reducao": decimal("vCalcDR"),
     "tipo_beneficio_municipal": "tpBM",
     "calculo_beneficio_municipal": decimal("vCalcBM"),
+    "outras_informacoes": "xOutInf",
 }
 
 # --- DPS ---------------------------------------------------------------------
@@ -262,6 +263,7 @@ class ExtratorNFSe(Extrator):
                 "endereco": opcional(pegar(emit, "enderNac"), ENDERECO_EMITENTE),
             },
             "valores": opcional(pegar(inf, "valores"), VALORES_NFSE),
+            "outras_informacoes": pegar(inf, "xOutInf"),
             "dps": None
             if inf_dps is None
             else {

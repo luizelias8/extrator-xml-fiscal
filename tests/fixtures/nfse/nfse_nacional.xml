@@ -35,7 +35,9 @@
       <vISSQN>20.00</vISSQN>
       <vTotalRet>15.00</vTotalRet>
       <vLiq>985.00</vLiq>
+      <xOutInf>VALORES CALCULADOS PELO EMISSOR FICTICIO</xOutInf>
     </valores>
+    <xOutInf>NFS-E FICTICIA PARA TESTES</xOutInf>
     <DPS versao="1.00">
       <infDPS Id="DPS355030821122233300018100001000000000000077">
         <tpAmb>1</tpAmb>
