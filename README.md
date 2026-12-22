@@ -1,5 +1,7 @@
 # extrator-xml-fiscal
 
+[![CI](https://github.com/luizelias8/extrator-xml-fiscal/actions/workflows/ci.yml/badge.svg)](https://github.com/luizelias8/extrator-xml-fiscal/actions/workflows/ci.yml)
+
 Pacote Python que lê XMLs fiscais brasileiros (NF-e, NFC-e, CT-e, MDF-e, NFS-e
 e eventos) e devolve os dados em JSON, com nomes de campos em português e
 valores já convertidos.
