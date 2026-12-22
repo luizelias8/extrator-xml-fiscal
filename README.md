@@ -45,6 +45,32 @@ Para a versão em desenvolvimento, direto do GitHub:
 pip install git+https://github.com/luizelias8/extrator-xml-fiscal
 ```
 
+## Migrando da 2.x
+
+A 3.0.0 tem uma única mudança incompatível: na **NFS-e Nacional**, o campo
+`ibs_cbs` deixou de trazer os grupos `IBSCBS` como estão no XML e passou a ter
+campos em português, como o restante da saída.
+
+| 2.x (nomes do XML) | 3.0 |
+|---|---|
+| `ibs_cbs["declarado"]["cIndOp"]` | `ibs_cbs["declarado"]["codigo_operacao"]` |
+| `ibs_cbs["declarado"]["valores"]["trib"]["gIBSCBS"]["CST"]` | `ibs_cbs["declarado"]["cst"]` |
+| `ibs_cbs["declarado"]["valores"]["gReeRepRes"]` | `ibs_cbs["declarado"]["reembolsos"]` (lista) |
+| `ibs_cbs["calculado"]["valores"]["uf"]["pIBSUF"]` | `ibs_cbs["calculado"]["ibs_uf"]["aliquota"]` |
+| `ibs_cbs["calculado"]["totCIBS"]["gIBS"]["gIBSUFTot"]["vIBSUF"]` | `ibs_cbs["calculado"]["ibs_uf"]["valor"]` |
+| `ibs_cbs["calculado"]["totCIBS"]["vTotNF"]` | `ibs_cbs["calculado"]["valor_total_com_ibs_cbs"]` |
+| Valores como texto | Valores como `Decimal`, datas como `date` |
+
+Em cada esfera (`ibs_uf`, `ibs_municipal` e `cbs`) do calculado, a alíquota e o
+percentual de redução, que no XML ficam em `valores`, aparecem junto com o
+valor, que no XML fica em `totCIBS`. Os demais documentos e campos não mudaram.
+
+Quem precisar do formato antigo pode usar `extrair_bruto` ou fixar a versão:
+
+```bash
+pip install "extrator-xml-fiscal<3"
+```
+
 ## Migrando da 1.x
 
 A 2.0.0 é uma reescrita: o nome do pacote e do módulo (`extrator_xml_fiscal`)
@@ -173,7 +199,7 @@ extrator-xml-fiscal xmls/ | jq -s 'map(select(.tipo == "NFe") | .totais.valor_to
 | CT-e (modelo 57) | `CTe` | Identificação, rota, participantes, tomador resolvido, valores e componentes, ICMS, IBS/CBS, carga, documentos transportados e protocolo |
 | CT-e OS (modelo 67) | `CTeOS` | O mesmo do CT-e, com tomador direto e dados do serviço no lugar da carga |
 | MDF-e (modelo 58) | `MDFe` | Identificação, carregamento e percurso, emitente, modal rodoviário detalhado, documentos por município de descarga, seguros, totais, lacres e protocolo |
-| NFS-e Padrão Nacional | `NFSe` | Dados da autorização (número, emitente, valores calculados) e da DPS (prestador, tomador, intermediário, serviço, ISSQN, PIS/COFINS e retenções) |
+| NFS-e Padrão Nacional | `NFSe` | Dados da autorização (número, emitente, valores calculados) e da DPS (prestador, tomador, intermediário, serviço, ISSQN, PIS/COFINS e retenções), mais o IBS/CBS declarado e o calculado |
 | Eventos de NF-e/NFC-e | `EventoNFe` | Cancelamento, carta de correção, manifestação do destinatário etc. |
 | Eventos de CT-e | `EventoCTe` | Cancelamento, carta de correção, comprovante de entrega etc. |
 | Eventos de MDF-e | `EventoMDFe` | Cancelamento, encerramento, inclusão de condutor etc. |
@@ -198,8 +224,9 @@ Todos os eventos têm o mesmo formato: `tipo_evento`, `descricao`, `chave`,
 - **MDF-e:** os modais aéreo, aquaviário e ferroviário saem em `dados_modal`
   como estão no XML; pagamento do frete (`infPag`), produtos perigosos e
   entrega parcial não são extraídos.
-- **NFS-e Nacional:** deduções e reduções e os grupos IBS/CBS saem como estão
-  no XML.
+- **NFS-e Nacional:** deduções e reduções (`vDedRed`) saem como estão no XML.
+  No IBS/CBS, só são extraídos os grupos já encontrados em NFS-e reais; outros
+  grupos do leiaute ainda não.
 
 Para qualquer um desses casos, `extrair_bruto` dá acesso a todas as tags.
 
@@ -296,9 +323,9 @@ pessoas (veja [tests/fixtures/README.md](tests/fixtures/README.md)).
 
 Os extratores e as fixtures seguem os leiautes oficiais (NF-e 4.00, CT-e 4.00,
 MDF-e 3.00, NFS-e Nacional 1.00 e as notas técnicas da Reforma Tributária),
-mas **ainda não foram validados contra os XSD oficiais**. Divergências em
-documentos reais são esperadas, principalmente na NFS-e Nacional e nos grupos
-de IBS/CBS, cujos leiautes mudaram recentemente.
+mas **ainda não foram validados contra os XSD oficiais**. Os extratores de NF-e,
+de NFS-e Nacional e dos seus eventos já foram conferidos com documentos reais
+(processados localmente, fora do repositório); os de CT-e e MDF-e, ainda não.
 
 ## Licença
 

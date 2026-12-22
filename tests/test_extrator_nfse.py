@@ -300,6 +300,76 @@ def test_ibs_cbs_declarado(nfse):
     }
 
 
+def test_ibs_cbs_calculado(nfse):
+    assert nfse["ibs_cbs"]["calculado"] == {
+        "codigo_localidade_incidencia": "3550308",
+        "localidade_incidencia": "SAO PAULO",
+        "percentual_redutor": None,
+        "base_calculo": Decimal("850.00"),
+        "valor_reembolsos": Decimal("150.00"),
+        "ibs_uf": {
+            "aliquota": Decimal("0.10"),
+            "percentual_reducao": None,
+            "aliquota_efetiva": Decimal("0.10"),
+            "valor": Decimal("0.85"),
+        },
+        "ibs_municipal": {
+            "aliquota": Decimal("0"),
+            "percentual_reducao": None,
+            "aliquota_efetiva": Decimal("0"),
+            "valor": Decimal("0"),
+        },
+        "cbs": {
+            "aliquota": Decimal("0.90"),
+            "percentual_reducao": None,
+            "aliquota_efetiva": Decimal("0.90"),
+            "valor": Decimal("7.65"),
+        },
+        "ibs": Decimal("0.85"),
+        "valor_total_com_ibs_cbs": Decimal("1008.50"),
+        "compra_governamental": None,
+    }
+
+
+def test_ibs_cbs_calculado_com_reducao_e_compra_governamental():
+    nfse = extrair(
+        _nfse(
+            inf="""<IBSCBS><cLocalidadeIncid>3550308</cLocalidadeIncid>
+            <pRedutor>0.30</pRedutor>
+            <valores><vBC>100.00</vBC>
+              <uf><pIBSUF>0.10</pIBSUF><pRedAliqUF>60.00</pRedAliqUF>
+                <pAliqEfetUF>0.04</pAliqEfetUF></uf>
+              <mun><pIBSMun>0.00</pIBSMun><pRedAliqMun>60.00</pRedAliqMun>
+                <pAliqEfetMun>0.00</pAliqEfetMun></mun>
+              <fed><pCBS>0.90</pCBS><pRedAliqCBS>60.00</pRedAliqCBS>
+                <pAliqEfetCBS>0.36</pAliqEfetCBS></fed></valores>
+            <totCIBS><vTotNF>100.40</vTotNF>
+              <gIBS><vIBSTot>0.04</vIBSTot><gIBSUFTot><vIBSUF>0.04</vIBSUF></gIBSUFTot>
+                <gIBSMunTot><vIBSMun>0.00</vIBSMun></gIBSMunTot></gIBS>
+              <gCBS><vCBS>0.36</vCBS></gCBS>
+              <gTribCompraGov><pIBSUF>0.05</pIBSUF><vIBSUF>0.05</vIBSUF>
+                <pIBSMun>0.00</pIBSMun><vIBSMun>0.00</vIBSMun>
+                <pCBS>0.50</pCBS><vCBS>0.50</vCBS></gTribCompraGov></totCIBS>
+            </IBSCBS>"""
+        )
+    )
+    calculado = nfse["ibs_cbs"]["calculado"]
+    assert calculado["percentual_redutor"] == Decimal("0.30")
+    assert calculado["ibs_uf"] == {
+        "aliquota": Decimal("0.10"),
+        "percentual_reducao": Decimal("60"),
+        "aliquota_efetiva": Decimal("0.04"),
+        "valor": Decimal("0.04"),
+    }
+    assert calculado["cbs"]["percentual_reducao"] == Decimal("60")
+    assert calculado["compra_governamental"] == {
+        "ibs_uf": {"aliquota": Decimal("0.05"), "valor": Decimal("0.05")},
+        "ibs_municipal": {"aliquota": Decimal("0"), "valor": Decimal("0")},
+        "cbs": {"aliquota": Decimal("0.50"), "valor": Decimal("0.50")},
+    }
+    assert nfse["ibs_cbs"]["declarado"] is None
+
+
 def test_sem_ibs_cbs():
     assert extrair(_nfse())["ibs_cbs"] is None
 

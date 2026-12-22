@@ -12,7 +12,7 @@ As NFS-e dos padrões municipais (ABRASF e outros) não são atendidas.
 
 from typing import Any
 
-from extrator_xml_fiscal.conversores import data, data_hora, decimal
+from extrator_xml_fiscal.conversores import data, data_hora, decimal, para_decimal
 from extrator_xml_fiscal.detector import TipoDocumento
 from extrator_xml_fiscal.extratores.base import Extrator, registrar
 from extrator_xml_fiscal.extratores.comum import opcional, sem_atributos
@@ -384,10 +384,65 @@ def _ibs_cbs_declarado(dados: Any) -> dict | None:
     }
 
 
+def _esfera_calculada(percentuais: Any, aliquota: str, sufixo: str, valor: Any) -> dict:
+    """Uma esfera (UF, município ou CBS): percentuais de `valores` e o valor de `totCIBS`.
+
+    A alíquota é `pIBSUF`/`pIBSMun`/`pCBS`; redução e alíquota efetiva usam o
+    sufixo `UF`/`Mun`/`CBS` (ex.: `pRedAliqUF`, `pAliqEfetUF`).
+    """
+    return {
+        "aliquota": para_decimal(pegar(percentuais, aliquota)),
+        "percentual_reducao": para_decimal(pegar(percentuais, f"pRedAliq{sufixo}")),
+        "aliquota_efetiva": para_decimal(pegar(percentuais, f"pAliqEfet{sufixo}")),
+        "valor": para_decimal(valor),
+    }
+
+
+def _compra_governamental(dados: Any) -> dict | None:
+    """gTribCompraGov: alíquotas e valores nas compras governamentais."""
+    if dados is None:
+        return None
+    return {
+        nome: {
+            "aliquota": para_decimal(pegar(dados, f"p{sufixo}")),
+            "valor": para_decimal(pegar(dados, f"v{sufixo}")),
+        }
+        for nome, sufixo in (("ibs_uf", "IBSUF"), ("ibs_municipal", "IBSMun"), ("cbs", "CBS"))
+    }
+
+
+def _ibs_cbs_calculado(dados: Any) -> dict | None:
+    """IBSCBS da NFS-e: o que a Sefin Nacional calculou."""
+    if dados is None:
+        return None
+    valores = pegar(dados, "valores")
+    totais = pegar(dados, "totCIBS")
+    gibs = pegar(totais, "gIBS")
+    return {
+        "codigo_localidade_incidencia": pegar(dados, "cLocalidadeIncid"),
+        "localidade_incidencia": pegar(dados, "xLocalidadeIncid"),
+        "percentual_redutor": para_decimal(pegar(dados, "pRedutor")),
+        "base_calculo": para_decimal(pegar(valores, "vBC")),
+        "valor_reembolsos": para_decimal(pegar(valores, "vCalcReeRepRes")),
+        "ibs_uf": _esfera_calculada(
+            pegar(valores, "uf"), "pIBSUF", "UF", pegar(gibs, "gIBSUFTot", "vIBSUF")
+        ),
+        "ibs_municipal": _esfera_calculada(
+            pegar(valores, "mun"), "pIBSMun", "Mun", pegar(gibs, "gIBSMunTot", "vIBSMun")
+        ),
+        "cbs": _esfera_calculada(
+            pegar(valores, "fed"), "pCBS", "CBS", pegar(totais, "gCBS", "vCBS")
+        ),
+        "ibs": para_decimal(pegar(gibs, "vIBSTot")),
+        "valor_total_com_ibs_cbs": para_decimal(pegar(totais, "vTotNF")),
+        "compra_governamental": _compra_governamental(pegar(totais, "gTribCompraGov")),
+    }
+
+
 def _ibs_cbs(inf_nfse: Any, inf_dps: Any) -> dict | None:
     """Grupos IBSCBS: o declarado na DPS e o calculado pela Sefin Nacional."""
     declarado = _ibs_cbs_declarado(pegar(inf_dps, "IBSCBS"))
-    calculado = sem_atributos(pegar(inf_nfse, "IBSCBS"))
+    calculado = _ibs_cbs_calculado(pegar(inf_nfse, "IBSCBS"))
     if declarado is None and calculado is None:
         return None
     return {"declarado": declarado, "calculado": calculado}

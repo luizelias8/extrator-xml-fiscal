@@ -39,6 +39,41 @@
       <xOutInf>VALORES CALCULADOS PELO EMISSOR FICTICIO</xOutInf>
     </valores>
     <xOutInf>NFS-E FICTICIA PARA TESTES</xOutInf>
+    <IBSCBS>
+      <cLocalidadeIncid>3550308</cLocalidadeIncid>
+      <xLocalidadeIncid>SAO PAULO</xLocalidadeIncid>
+      <valores>
+        <vBC>850.00</vBC>
+        <vCalcReeRepRes>150.00</vCalcReeRepRes>
+        <uf>
+          <pIBSUF>0.10</pIBSUF>
+          <pAliqEfetUF>0.10</pAliqEfetUF>
+        </uf>
+        <mun>
+          <pIBSMun>0.00</pIBSMun>
+          <pAliqEfetMun>0.00</pAliqEfetMun>
+        </mun>
+        <fed>
+          <pCBS>0.90</pCBS>
+          <pAliqEfetCBS>0.90</pAliqEfetCBS>
+        </fed>
+      </valores>
+      <totCIBS>
+        <vTotNF>1008.50</vTotNF>
+        <gIBS>
+          <vIBSTot>0.85</vIBSTot>
+          <gIBSUFTot>
+            <vIBSUF>0.85</vIBSUF>
+          </gIBSUFTot>
+          <gIBSMunTot>
+            <vIBSMun>0.00</vIBSMun>
+          </gIBSMunTot>
+        </gIBS>
+        <gCBS>
+          <vCBS>7.65</vCBS>
+        </gCBS>
+      </totCIBS>
+    </IBSCBS>
     <DPS versao="1.00">
       <infDPS Id="DPS355030821122233300018100001000000000000077">
         <tpAmb>1</tpAmb>
