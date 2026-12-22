@@ -19,6 +19,7 @@ class TipoDocumento(StrEnum):
     EVENTO_NFE = "EventoNFe"
     EVENTO_CTE = "EventoCTe"
     EVENTO_MDFE = "EventoMDFe"
+    EVENTO_NFSE = "EventoNFSe"
 
 
 # Raízes cujo tipo não depende do conteúdo. Cada documento pode vir
@@ -36,6 +37,8 @@ _TIPO_POR_RAIZ: dict[str, TipoDocumento] = {
     "eventoCTe": TipoDocumento.EVENTO_CTE,
     "procEventoMDFe": TipoDocumento.EVENTO_MDFE,
     "eventoMDFe": TipoDocumento.EVENTO_MDFE,
+    # Pedido de registro de evento da NFS-e Nacional, antes do processamento.
+    "pedRegEvento": TipoDocumento.EVENTO_NFSE,
 }
 
 # NF-e e NFC-e compartilham o mesmo leiaute; só o modelo (ide/mod) as diferencia.
@@ -55,11 +58,16 @@ def _detectar_nfe(raiz: str, conteudo: Any) -> TipoDocumento:
 
 
 def _detectar_evento_sem_proc(conteudo: Any) -> TipoDocumento:
-    # O evento de NF-e sem o envelope procEventoNFe tem raiz genérica `evento`.
-    # Como os namespaces foram removidos, confirmamos pela chave da NF-e.
+    # A raiz genérica `evento` é usada pelo evento de NF-e sem o envelope
+    # procEventoNFe e pelo evento da NFS-e Nacional. Como os namespaces foram
+    # removidos, a diferença está no conteúdo de infEvento.
     if pegar(conteudo, "infEvento", "chNFe") is not None:
         return TipoDocumento.EVENTO_NFE
-    raise TipoNaoSuportadoError("Evento sem chave de NF-e (chNFe) não suportado.")
+    if pegar(conteudo, "infEvento", "pedRegEvento") is not None:
+        return TipoDocumento.EVENTO_NFSE
+    raise TipoNaoSuportadoError(
+        "Evento não reconhecido: sem chave de NF-e (chNFe) nem pedido da NFS-e (pedRegEvento)."
+    )
 
 
 def detectar_tipo(dados: dict[str, Any]) -> TipoDocumento:

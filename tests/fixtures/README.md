@@ -29,6 +29,7 @@ e não correspondem a documentos fiscais reais.
 | `eventos/evento_nfe_ciencia_operacao.xml` | Ciência da Operação, manifestação do destinatário (210210) |
 | `eventos/evento_cte_cancelamento.xml` | Cancelamento de CT-e (110111) |
 | `eventos/evento_mdfe_encerramento.xml` | Encerramento de MDF-e (110112) |
+| `eventos/evento_nfse_cancelamento.xml` | Cancelamento de NFS-e Nacional (101101) |
 
 ## Fidelidade ao leiaute
 

@@ -20,6 +20,7 @@ from extrator_xml_fiscal.leitor import ler_xml
         ("eventos/evento_nfe_ciencia_operacao.xml", TipoDocumento.EVENTO_NFE),
         ("eventos/evento_cte_cancelamento.xml", TipoDocumento.EVENTO_CTE),
         ("eventos/evento_mdfe_encerramento.xml", TipoDocumento.EVENTO_MDFE),
+        ("eventos/evento_nfse_cancelamento.xml", TipoDocumento.EVENTO_NFSE),
     ],
 )
 def test_detecta_tipo_das_fixtures(fixture_xml, fixture, tipo):
@@ -36,6 +37,11 @@ def test_detecta_tipo_das_fixtures(fixture_xml, fixture, tipo):
         ("<eventoCTe><infEvento/></eventoCTe>", TipoDocumento.EVENTO_CTE),
         ("<procEventoMDFe><eventoMDFe/></procEventoMDFe>", TipoDocumento.EVENTO_MDFE),
         ("<evento><infEvento><chNFe>1</chNFe></infEvento></evento>", TipoDocumento.EVENTO_NFE),
+        (
+            '<evento><infEvento><pedRegEvento versao="1.00"/></infEvento></evento>',
+            TipoDocumento.EVENTO_NFSE,
+        ),
+        ("<pedRegEvento><infPedReg/></pedRegEvento>", TipoDocumento.EVENTO_NFSE),
     ],
 )
 def test_detecta_variacoes_de_raiz(xml, tipo):

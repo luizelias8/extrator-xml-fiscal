@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<evento xmlns="http://www.sped.fazenda.gov.br/nfse" versao="1.00">
+  <infEvento Id="EVT35503082211222333000181000000000007726121234567899101101001">
+    <verAplic>SefinNac_1.0</verAplic>
+    <ambGer>2</ambGer>
+    <nSeqEvento>1</nSeqEvento>
+    <dhProc>2026-12-06T09:00:02-03:00</dhProc>
+    <nDFe>900002</nDFe>
+    <pedRegEvento versao="1.00">
+      <infPedReg Id="PRE35503082211222333000181000000000007726121234567899101101001">
+        <tpAmb>1</tpAmb>
+        <verAplic>EMISSOR FICTICIO 1.0</verAplic>
+        <dhEvento>2026-12-06T09:00:00-03:00</dhEvento>
+        <CNPJAutor>11222333000181</CNPJAutor>
+        <chNFSe>35503082211222333000181000000000007726121234567899</chNFSe>
+        <nPedRegEvento>1</nPedRegEvento>
+        <e101101>
+          <xDesc>Cancelamento de NFS-e</xDesc>
+          <cMotivo>1</cMotivo>
+          <xMotivo>SERVICO NAO PRESTADO - CANCELAMENTO FICTICIO</xMotivo>
+        </e101101>
+      </infPedReg>
+    </pedRegEvento>
+  </infEvento>
+  <Signature xmlns="http://www.w3.org/2000/09/xmldsig#">
+    <SignedInfo>
+      <Reference URI="#EVT35503082211222333000181000000000007726121234567899101101001">
+        <DigestValue>RklDVElDSU8tRElHRVNULUVWVA==</DigestValue>
+      </Reference>
+    </SignedInfo>
+    <SignatureValue>RklDVElDSU8tQVNTSU5BVFVSQQ==</SignatureValue>
+  </Signature>
+</evento>
