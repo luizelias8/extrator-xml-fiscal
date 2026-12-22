@@ -186,6 +186,7 @@ class ExtratorEvento(Extrator):
             "descricao": _descricao(familia, tipo_evento, det_evento),
             "chave": pegar(inf, familia.chave),
             "sequencia": pegar(inf, "nSeqEvento"),
+            "versao_evento": pegar(inf, "verEvento"),
             "data_evento": data_hora("dhEvento").ler(pegar(inf, "dhEvento")),
             "orgao": pegar(inf, "cOrgao"),
             "ambiente": pegar(inf, "tpAmb"),

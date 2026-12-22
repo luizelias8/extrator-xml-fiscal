@@ -301,3 +301,72 @@ def test_item_com_fci_difal_e_devolucao(fixture_xml):
         "valor_icms_remetente": Decimal("0"),
     }
     assert item["devolucao"] == {"percentual": Decimal("50"), "ipi_devolvido": Decimal("12.50")}
+
+
+def test_dados_gerais_novos(nfe):
+    assert nfe["codigo_uf"] == "35"
+    assert nfe["indicador_intermediador"] == "0"
+    assert nfe["documentos_referenciados"] == []
+    assert nfe["totais"]["valor_total_com_ibs_cbs"] == Decimal("503.50")
+    assert nfe["responsavel_tecnico"] == {
+        "cnpj": "99888777000100",
+        "contato": "SUPORTE DO EMISSOR FICTICIO",
+        "email": "suporte@emissor.example",
+        "telefone": "1140000000",
+    }
+
+
+def test_documentos_referenciados(fixture_xml):
+    chave = "35261211222333000181550010000012341123456784"
+    xml = fixture_xml("nfe/nfe_autorizada.xml").read_text(encoding="utf-8")
+    referencias = (
+        f"<NFref><refNFe>{chave}</refNFe></NFref>"
+        "<NFref><refNF><cUF>35</cUF><AAMM>2612</AAMM><CNPJ>44555666000181</CNPJ>"
+        "<mod>01</mod><serie>1</serie><nNF>10</nNF></refNF></NFref>"
+        "<NFref><refNFP><cUF>35</cUF><AAMM>2612</AAMM><CPF>12345678909</CPF>"
+        "<IE>ISENTO</IE><mod>04</mod><serie>0</serie><nNF>7</nNF></refNFP></NFref>"
+        "<NFref><refECF><mod>2D</mod><nECF>1</nECF><nCOO>123</nCOO></refECF></NFref>"
+    )
+    xml = xml.replace("</ide>", referencias + "</ide>", 1)
+    assert extrair(xml)["documentos_referenciados"] == [
+        {"grupo": "refNFe", "chave": chave},
+        {
+            "grupo": "refNF",
+            "codigo_uf": "35",
+            "ano_mes": "2612",
+            "cnpj": "44555666000181",
+            "modelo": "01",
+            "serie": "1",
+            "numero": "10",
+        },
+        {
+            "grupo": "refNFP",
+            "codigo_uf": "35",
+            "ano_mes": "2612",
+            "cpf": "12345678909",
+            "inscricao_estadual": "ISENTO",
+            "modelo": "04",
+            "serie": "0",
+            "numero": "7",
+        },
+        {"grupo": "refECF", "modelo": "2D", "numero_ecf": "1", "numero_coo": "123"},
+    ]
+
+
+def test_icms_desonerado_com_deducao(fixture_xml):
+    xml = fixture_xml("nfe/nfe_autorizada.xml").read_text(encoding="utf-8")
+    inicio = xml.index("<ICMS00>")
+    fim = xml.index("</ICMS00>") + len("</ICMS00>")
+    icms40 = (
+        "<ICMS40><orig>0</orig><CST>40</CST><vICMSDeson>30.00</vICMSDeson>"
+        "<motDesICMS>9</motDesICMS><indDeduzDeson>1</indDeduzDeson></ICMS40>"
+    )
+    icms = extrair(xml[:inicio] + icms40 + xml[fim:])["itens"][0]["impostos"]["icms"]
+    assert icms == {
+        "grupo": "ICMS40",
+        "origem": "0",
+        "cst": "40",
+        "valor_desonerado": Decimal("30.00"),
+        "motivo_desoneracao": "9",
+        "deduz_desoneracao": "1",
+    }

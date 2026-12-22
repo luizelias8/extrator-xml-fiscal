@@ -15,6 +15,7 @@ from extrator_xml_fiscal.utilitarios import grupo_por_prefixo, mapear, pegar
 # --- Identificação (ide) -----------------------------------------------------
 
 IDE = {
+    "codigo_uf": "cUF",
     "modelo": "mod",
     "serie": "serie",
     "numero": "nNF",
@@ -32,8 +33,31 @@ IDE = {
     "finalidade": "finNFe",
     "consumidor_final": "indFinal",
     "presenca_comprador": "indPres",
+    "indicador_intermediador": "indIntermed",
     "processo_emissao": "procEmi",
     "versao_processo": "verProc",
+}
+
+# Documentos referenciados (ide/NFref). refNFe, refNFeSig e refCTe trazem só a
+# chave; refNF (modelo 1/1A), refNFP (produtor rural) e refECF, os campos abaixo.
+DOCUMENTO_REFERENCIADO = {
+    "codigo_uf": "cUF",
+    "ano_mes": "AAMM",
+    "cnpj": "CNPJ",
+    "cpf": "CPF",
+    "inscricao_estadual": "IE",
+    "modelo": "mod",
+    "serie": "serie",
+    "numero": "nNF",
+    "numero_ecf": "nECF",
+    "numero_coo": "nCOO",
+}
+
+RESPONSAVEL_TECNICO = {
+    "cnpj": "CNPJ",
+    "contato": "xContato",
+    "email": "email",
+    "telefone": "fone",
 }
 
 # --- Participantes -----------------------------------------------------------
@@ -133,6 +157,7 @@ ICMS = {
     "valor_diferido": decimal("vICMSDif"),
     "valor_desonerado": decimal("vICMSDeson"),
     "motivo_desoneracao": "motDesICMS",
+    "deduz_desoneracao": "indDeduzDeson",
     "aliquota_credito_sn": decimal("pCredSN"),
     "valor_credito_sn": decimal("vCredICMSSN"),
 }
@@ -277,6 +302,13 @@ def _ipi(dados: Any) -> dict | None:
     }
 
 
+def _documento_referenciado(nf_ref: dict) -> dict:
+    grupo, dados = next(iter(nf_ref.items()))
+    if isinstance(dados, dict):
+        return {"grupo": grupo, **mapear(dados, DOCUMENTO_REFERENCIADO, omitir_ausentes=True)}
+    return {"grupo": grupo, "chave": dados}
+
+
 def _devolucao(dados: Any) -> dict | None:
     """impostoDevol: percentual da mercadoria devolvida e IPI devolvido."""
     if dados is None:
@@ -380,12 +412,17 @@ class ExtratorNFe(Extrator):
             "versao": pegar(inf, "@versao"),
             "chave": pegar(inf, "@Id", padrao="").removeprefix("NFe") or None,
             **mapear(pegar(inf, "ide"), IDE),
+            "documentos_referenciados": [
+                _documento_referenciado(ref) for ref in pegar(inf, "ide", "NFref", padrao=[])
+            ],
             "emitente": participante(pegar(inf, "emit"), EMITENTE, "enderEmit"),
             "destinatario": participante(pegar(inf, "dest"), DESTINATARIO, "enderDest"),
             "itens": [_item(det) for det in pegar(inf, "det", padrao=[])],
             "totais": {
                 **mapear(pegar(total, "ICMSTot"), TOTAIS_ICMS),
                 "ibs_cbs": _totais_ibs_cbs(pegar(total, "IBSCBSTot")),
+                # Valor total da nota com IBS, CBS e Imposto Seletivo.
+                "valor_total_com_ibs_cbs": para_decimal(pegar(total, "vNFTot")),
             },
             "transporte": _transporte(pegar(inf, "transp")),
             "cobranca": _cobranca(pegar(inf, "cobr")),
@@ -394,6 +431,7 @@ class ExtratorNFe(Extrator):
             "informacoes_adicionais": opcional(
                 pegar(inf, "infAdic"), {"contribuinte": "infCpl", "fisco": "infAdFisco"}
             ),
+            "responsavel_tecnico": opcional(pegar(inf, "infRespTec"), RESPONSAVEL_TECNICO),
             "qr_code": pegar(supl, "qrCode"),
             "url_consulta": pegar(supl, "urlChave"),
             "protocolo": opcional(pegar(proc, "protNFe", "infProt"), PROTOCOLO),

@@ -21,6 +21,7 @@
         <finNFe>1</finNFe>
         <indFinal>0</indFinal>
         <indPres>9</indPres>
+        <indIntermed>0</indIntermed>
         <procEmi>0</procEmi>
         <verProc>EMISSOR FICTICIO 1.0</verProc>
       </ide>
@@ -283,6 +284,7 @@
             <vCredPresCondSus>0.00</vCredPresCondSus>
           </gCBS>
         </IBSCBSTot>
+        <vNFTot>503.50</vNFTot>
       </total>
       <transp>
         <modFrete>0</modFrete>
@@ -329,6 +331,12 @@
       <infAdic>
         <infCpl>DOCUMENTO FICTICIO GERADO PARA TESTES</infCpl>
       </infAdic>
+      <infRespTec>
+        <CNPJ>99888777000100</CNPJ>
+        <xContato>SUPORTE DO EMISSOR FICTICIO</xContato>
+        <email>suporte@emissor.example</email>
+        <fone>1140000000</fone>
+      </infRespTec>
     </infNFe>
     <Signature xmlns="http://www.w3.org/2000/09/xmldsig#">
       <SignedInfo>

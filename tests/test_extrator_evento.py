@@ -15,6 +15,7 @@ def test_cancelamento_nfe(fixture_xml):
     assert evento["descricao"] == "Cancelamento"
     assert evento["chave"] == CHAVE_NFE
     assert evento["sequencia"] == "1"
+    assert evento["versao_evento"] == "1.00"
     assert evento["data_evento"] == datetime(2026, 12, 1, 15, 0, tzinfo=BRASILIA)
     assert evento["autor"] == {"cnpj": "11222333000181", "cpf": None}
     assert evento["detalhes"] == {
