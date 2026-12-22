@@ -76,9 +76,37 @@ def test_ibs_cbs_do_item(nfe):
     assert ibs_cbs["cst"] == "000"
     assert ibs_cbs["classificacao_tributaria"] == "000001"
     assert ibs_cbs["base_calculo"] == Decimal("250.00")
-    assert ibs_cbs["ibs_uf"] == {"aliquota": Decimal("0.1"), "valor": Decimal("0.25")}
+    assert ibs_cbs["ibs_uf"] == {
+        "aliquota": Decimal("0.1"),
+        "valor": Decimal("0.25"),
+        "reducao": None,
+    }
     assert ibs_cbs["ibs"] == Decimal("0.25")
-    assert ibs_cbs["cbs"] == {"aliquota": Decimal("0.9"), "valor": Decimal("2.25")}
+    assert ibs_cbs["cbs"] == {"aliquota": Decimal("0.9"), "valor": Decimal("2.25"), "reducao": None}
+    assert ibs_cbs["tributacao_regular"] is None
+
+
+def test_ibs_cbs_com_reducao_e_tributacao_regular(nfe):
+    ibs_cbs = nfe["itens"][1]["impostos"]["ibs_cbs"]
+    assert ibs_cbs["cst"] == "200"
+    assert ibs_cbs["ibs_uf"] == {
+        "aliquota": Decimal("0.1"),
+        "valor": Decimal("0.10"),
+        "reducao": {"percentual": Decimal("60"), "aliquota_efetiva": Decimal("0.04")},
+    }
+    assert ibs_cbs["ibs_municipal"]["reducao"]["aliquota_efetiva"] == Decimal("0")
+    assert ibs_cbs["cbs"] == {
+        "aliquota": Decimal("0.9"),
+        "valor": Decimal("0.90"),
+        "reducao": {"percentual": Decimal("60"), "aliquota_efetiva": Decimal("0.36")},
+    }
+    assert ibs_cbs["tributacao_regular"] == {
+        "cst": "000",
+        "classificacao_tributaria": "000001",
+        "ibs_uf": {"aliquota_efetiva": Decimal("0.1"), "valor": Decimal("0.25")},
+        "ibs_municipal": {"aliquota_efetiva": Decimal("0"), "valor": Decimal("0")},
+        "cbs": {"aliquota_efetiva": Decimal("0.9"), "valor": Decimal("2.25")},
+    }
 
 
 def test_totais(nfe):
@@ -88,9 +116,9 @@ def test_totais(nfe):
     assert totais["pis"] == Decimal("8.26")
     assert totais["valor_total"] == Decimal("500.00")
     assert totais["ibs_cbs"]["base_calculo"] == Decimal("500.00")
-    assert totais["ibs_cbs"]["ibs"]["uf"]["valor"] == Decimal("0.50")
-    assert totais["ibs_cbs"]["ibs"]["valor"] == Decimal("0.50")
-    assert totais["ibs_cbs"]["cbs"]["valor"] == Decimal("4.50")
+    assert totais["ibs_cbs"]["ibs"]["uf"]["valor"] == Decimal("0.35")
+    assert totais["ibs_cbs"]["ibs"]["valor"] == Decimal("0.35")
+    assert totais["ibs_cbs"]["cbs"]["valor"] == Decimal("3.15")
 
 
 def test_totais_batem_com_itens(nfe):

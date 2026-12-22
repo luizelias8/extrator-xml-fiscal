@@ -187,23 +187,45 @@
             </COFINSAliq>
           </COFINS>
           <IBSCBS>
-            <CST>000</CST>
-            <cClassTrib>000001</cClassTrib>
+            <CST>200</CST>
+            <cClassTrib>200003</cClassTrib>
             <gIBSCBS>
               <vBC>250.00</vBC>
               <gIBSUF>
                 <pIBSUF>0.1000</pIBSUF>
-                <vIBSUF>0.25</vIBSUF>
+                <gRed>
+                  <pRedAliq>60.0000</pRedAliq>
+                  <pAliqEfet>0.0400</pAliqEfet>
+                </gRed>
+                <vIBSUF>0.10</vIBSUF>
               </gIBSUF>
               <gIBSMun>
                 <pIBSMun>0.0000</pIBSMun>
+                <gRed>
+                  <pRedAliq>60.0000</pRedAliq>
+                  <pAliqEfet>0.0000</pAliqEfet>
+                </gRed>
                 <vIBSMun>0.00</vIBSMun>
               </gIBSMun>
-              <vIBS>0.25</vIBS>
+              <vIBS>0.10</vIBS>
               <gCBS>
                 <pCBS>0.9000</pCBS>
-                <vCBS>2.25</vCBS>
+                <gRed>
+                  <pRedAliq>60.0000</pRedAliq>
+                  <pAliqEfet>0.3600</pAliqEfet>
+                </gRed>
+                <vCBS>0.90</vCBS>
               </gCBS>
+              <gTribRegular>
+                <CSTReg>000</CSTReg>
+                <cClassTribReg>000001</cClassTribReg>
+                <pAliqEfetRegIBSUF>0.1000</pAliqEfetRegIBSUF>
+                <vTribRegIBSUF>0.25</vTribRegIBSUF>
+                <pAliqEfetRegIBSMun>0.0000</pAliqEfetRegIBSMun>
+                <vTribRegIBSMun>0.00</vTribRegIBSMun>
+                <pAliqEfetRegCBS>0.9000</pAliqEfetRegCBS>
+                <vTribRegCBS>2.25</vTribRegCBS>
+              </gTribRegular>
             </gIBSCBS>
           </IBSCBS>
         </imposto>
@@ -240,21 +262,21 @@
             <gIBSUF>
               <vDif>0.00</vDif>
               <vDevTrib>0.00</vDevTrib>
-              <vIBSUF>0.50</vIBSUF>
+              <vIBSUF>0.35</vIBSUF>
             </gIBSUF>
             <gIBSMun>
               <vDif>0.00</vDif>
               <vDevTrib>0.00</vDevTrib>
               <vIBSMun>0.00</vIBSMun>
             </gIBSMun>
-            <vIBS>0.50</vIBS>
+            <vIBS>0.35</vIBS>
             <vCredPres>0.00</vCredPres>
             <vCredPresCondSus>0.00</vCredPresCondSus>
           </gIBS>
           <gCBS>
             <vDif>0.00</vDif>
             <vDevTrib>0.00</vDevTrib>
-            <vCBS>4.50</vCBS>
+            <vCBS>3.15</vCBS>
             <vCredPres>0.00</vCredPres>
             <vCredPresCondSus>0.00</vCredPresCondSus>
           </gCBS>

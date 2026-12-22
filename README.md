@@ -191,8 +191,10 @@ Todos os eventos têm o mesmo formato: `tipo_evento`, `descricao`, `chave`,
 
 - **NFS-e de padrões municipais** (ABRASF e outros): use o modo bruto.
 - **NF-e:** notas referenciadas, locais de retirada e entrega, partilha do ICMS
-  por item (DIFAL), importação e exportação, detalhes do IBS/CBS (redução,
-  crédito presumido e monofásico por item).
+  por item (DIFAL), importação e exportação.
+- **IBS/CBS por item (NF-e e CT-e):** a redução de alíquota e a tributação
+  regular são extraídas; diferimento e devolução de tributos por item, crédito
+  presumido, monofásico e compras governamentais ainda não.
 - **CT-e:** os modais saem em `dados_modal` como estão no XML.
 - **MDF-e:** os modais aéreo, aquaviário e ferroviário saem em `dados_modal`
   como estão no XML; pagamento do frete (`infPag`), produtos perigosos e

@@ -46,6 +46,41 @@ def imposto_com_grupo(dados: Any, prefixo: str, campos: dict[str, str | Campo]) 
     return {"grupo": nome, **mapear(grupo, campos, omitir_ausentes=True)}
 
 
+# Redução de alíquota (gRed), dentro de gIBSUF, gIBSMun e gCBS.
+REDUCAO_ALIQUOTA = {"percentual": decimal("pRedAliq"), "aliquota_efetiva": decimal("pAliqEfet")}
+
+
+def _esfera_ibs_cbs(dados: Any, sufixo: str) -> dict | None:
+    """gIBSUF, gIBSMun ou gCBS: alíquota, valor e a redução, se houver."""
+    if dados is None:
+        return None
+    return {
+        "aliquota": para_decimal(pegar(dados, f"p{sufixo}")),
+        "valor": para_decimal(pegar(dados, f"v{sufixo}")),
+        "reducao": opcional(pegar(dados, "gRed"), REDUCAO_ALIQUOTA),
+    }
+
+
+def _tributacao_regular(dados: Any) -> dict | None:
+    """gTribRegular: como o item seria tributado no regime regular."""
+    if dados is None:
+        return None
+
+    def esfera(sufixo: str) -> dict:
+        return {
+            "aliquota_efetiva": para_decimal(pegar(dados, f"pAliqEfetReg{sufixo}")),
+            "valor": para_decimal(pegar(dados, f"vTribReg{sufixo}")),
+        }
+
+    return {
+        "cst": pegar(dados, "CSTReg"),
+        "classificacao_tributaria": pegar(dados, "cClassTribReg"),
+        "ibs_uf": esfera("IBSUF"),
+        "ibs_municipal": esfera("IBSMun"),
+        "cbs": esfera("CBS"),
+    }
+
+
 def ibs_cbs(dados: Any) -> dict | None:
     """Grupo IBSCBS (Reforma Tributária), presente no item da NF-e e no CT-e."""
     if dados is None:
@@ -55,16 +90,11 @@ def ibs_cbs(dados: Any) -> dict | None:
         "cst": pegar(dados, "CST"),
         "classificacao_tributaria": pegar(dados, "cClassTrib"),
         "base_calculo": para_decimal(pegar(grupo, "vBC")),
-        "ibs_uf": opcional(
-            pegar(grupo, "gIBSUF"), {"aliquota": decimal("pIBSUF"), "valor": decimal("vIBSUF")}
-        ),
-        "ibs_municipal": opcional(
-            pegar(grupo, "gIBSMun"), {"aliquota": decimal("pIBSMun"), "valor": decimal("vIBSMun")}
-        ),
+        "ibs_uf": _esfera_ibs_cbs(pegar(grupo, "gIBSUF"), "IBSUF"),
+        "ibs_municipal": _esfera_ibs_cbs(pegar(grupo, "gIBSMun"), "IBSMun"),
         "ibs": para_decimal(pegar(grupo, "vIBS")),
-        "cbs": opcional(
-            pegar(grupo, "gCBS"), {"aliquota": decimal("pCBS"), "valor": decimal("vCBS")}
-        ),
+        "cbs": _esfera_ibs_cbs(pegar(grupo, "gCBS"), "CBS"),
+        "tributacao_regular": _tributacao_regular(pegar(grupo, "gTribRegular")),
     }
 
 
