@@ -1,0 +1,58 @@
+name: Publicação no PyPI
+
+# Publica ao receber uma tag de versão (ex.: v2.0.0, v2.0.0b1), via Trusted
+# Publishing: o PyPI confia neste workflow por OIDC, sem token guardado.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Testes e build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: astral-sh/setup-uv@v10.4.2
+
+      - name: Confere se a tag bate com a versão do pyproject.toml
+        run: |
+          versao="$(uv version --short)"
+          if [ "${GITHUB_REF_NAME}" != "v${versao}" ]; then
+            echo "::error::A tag ${GITHUB_REF_NAME} não corresponde à versão ${versao} do pyproject.toml."
+            exit 1
+          fi
+
+      - run: uv sync --locked
+      - run: uv run pytest
+
+      - run: uv build
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: dist
+          path: dist/
+          if-no-files-found: error
+
+  publicar:
+    name: Publica no PyPI
+    needs: build
+    runs-on: ubuntu-latest
+    # O ambiente "pypi" precisa existir no GitHub e estar cadastrado no
+    # Trusted Publisher do PyPI; nele dá para exigir aprovação manual.
+    environment:
+      name: pypi
+      url: https://pypi.org/p/extrator-xml-fiscal
+    permissions:
+      id-token: write  # necessário para o Trusted Publishing (OIDC)
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: dist
+          path: dist/
+
+      # Também gera as attestations (PEP 740), que comprovam a origem dos arquivos.
+      - uses: pypa/gh-action-pypi-publish@v1.14.3
