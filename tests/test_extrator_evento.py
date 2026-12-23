@@ -29,6 +29,24 @@ def test_cancelamento_nfe(fixture_xml):
     assert retorno["cnpj_destinatario"] == "44555666000181"
 
 
+def test_cancelamento_nfe_no_envelope_proc_canc(fixture_xml):
+    padrao = extrair(fixture_xml("eventos/evento_nfe_cancelamento.xml"))
+    proc_canc = extrair(fixture_xml("eventos/evento_nfe_cancelamento_proc_canc.xml"))
+    assert proc_canc == padrao
+
+
+def test_proc_canc_sem_resposta_tem_retorno_nulo():
+    xml = (
+        "<procCancNFe><envEvento><evento versao='1.00'><infEvento>"
+        "<chNFe>1</chNFe><tpEvento>110111</tpEvento>"
+        "</infEvento></evento></envEvento></procCancNFe>"
+    )
+    evento = extrair(xml)
+    assert evento["chave"] == "1"
+    assert evento["descricao"] == "Cancelamento"
+    assert evento["retorno"] is None
+
+
 def test_carta_correcao_nfe(fixture_xml):
     evento = extrair(fixture_xml("eventos/evento_nfe_carta_correcao.xml"))
     assert evento["descricao"] == "Carta de Correção"

@@ -208,7 +208,9 @@ extrator-xml-fiscal xmls/ | jq -s 'map(select(.tipo == "NFe") | .totais.valor_to
 
 Os documentos podem vir com o protocolo de autorização (`nfeProc`, `cteProc`,
 `procEventoNFe`...) ou só assinados (`NFe`, `CTe`, `evento`...). Sem protocolo,
-o campo `protocolo` (ou `retorno`, nos eventos) é `null`.
+o campo `protocolo` (ou `retorno`, nos eventos) é `null`. O cancelamento de
+NF-e também é reconhecido no envelope `procCancNFe`, usado por alguns sistemas,
+que junta o lote enviado (`envEvento`) e a resposta da SEFAZ (`retEnvEvento`).
 
 Todos os eventos têm o mesmo formato: `tipo_evento`, `descricao`, `chave`,
 `sequencia`, `data_evento`, `autor`, `detalhes` e `retorno`.

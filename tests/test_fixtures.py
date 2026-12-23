@@ -13,6 +13,7 @@ RAIZES_ESPERADAS = {
     "mdfe/mdfe_autorizado.xml": "mdfeProc",
     "nfse/nfse_nacional.xml": "NFSe",
     "eventos/evento_nfe_cancelamento.xml": "procEventoNFe",
+    "eventos/evento_nfe_cancelamento_proc_canc.xml": "procCancNFe",
     "eventos/evento_nfe_carta_correcao.xml": "procEventoNFe",
     "eventos/evento_nfe_ciencia_operacao.xml": "procEventoNFe",
     "eventos/evento_cte_cancelamento.xml": "procEventoCTe",

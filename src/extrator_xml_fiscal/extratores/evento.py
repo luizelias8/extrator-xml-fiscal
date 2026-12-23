@@ -7,6 +7,11 @@ envelope e da chave:
     procEventoCTe  / eventoCTe   / infEvento (chCTe)  + retEventoCTe
     procEventoMDFe / eventoMDFe  / infEvento (chMDFe) + retEventoMDFe
 
+Alguns sistemas guardam o cancelamento de NF-e num envelope próprio, que junta
+o lote enviado com a resposta da SEFAZ:
+
+    procCancNFe / envEvento / evento / infEvento + retEnvEvento / retEvento
+
 Os detalhes (`detEvento`) variam conforme o tipo do evento. No CT-e e no MDF-e
 eles ficam dentro de um grupo específico (ex.: `evCancCTe`), que é desembrulhado.
 Tags conhecidas são renomeadas; as demais são mantidas com o nome original,
@@ -167,14 +172,22 @@ class ExtratorEvento(Extrator):
 
     def extrair(self, dados: dict[str, Any]) -> dict[str, Any]:
         raiz, conteudo = next(iter(dados.items()))
-        familia = next(f for f in _FAMILIAS.values() if raiz in (f.proc, f.evento))
+        if raiz == "procCancNFe":
+            familia = _FAMILIAS[TipoDocumento.EVENTO_NFE]
+            evento = pegar(conteudo, "envEvento", "evento")
+            retorno = pegar(conteudo, "retEnvEvento", "retEvento", "infEvento")
+            return self._evento(familia, evento, retorno)
 
+        familia = next(f for f in _FAMILIAS.values() if raiz in (f.proc, f.evento))
         if raiz == familia.proc:
             evento = pegar(conteudo, familia.evento)
             retorno = pegar(conteudo, familia.retorno, "infEvento")
         else:
             evento, retorno = conteudo, None
+        return self._evento(familia, evento, retorno)
 
+    @staticmethod
+    def _evento(familia: _Familia, evento: Any, retorno: Any) -> dict[str, Any]:
         inf = pegar(evento, "infEvento")
         tipo_evento = pegar(inf, "tpEvento")
         det_evento = pegar(inf, "detEvento")
