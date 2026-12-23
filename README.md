@@ -97,8 +97,8 @@ O código da série 1.x continua disponível na branch
 `v1.8.0`.
 
 Alguns grupos que a 1.x extraía da NF-e ainda não têm equivalente normalizado
-na 2.0 (veículo, medicamento, rastreabilidade e exportação por item). Até
-lá, eles estão disponíveis pelo [modo bruto](#modo-bruto).
+na 2.0 (veículo, medicamento e exportação por item). Até lá, eles estão
+disponíveis pelo [modo bruto](#modo-bruto).
 
 ## Uso em Python
 
@@ -260,6 +260,7 @@ Exemplo resumido de um item de NFC-e:
   "quantidade": "3.0000",
   "valor_unitario": "4.5000000000",
   "valor_total": "13.50",
+  "rastreabilidade": [],
   "combustivel": null,
   "impostos": {
     "icms": {

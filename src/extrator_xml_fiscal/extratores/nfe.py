@@ -135,6 +135,15 @@ PRODUTO = {
     "numero_fci": "nFCI",
 }
 
+# Rastreabilidade (prod/rastro): um registro por lote do produto.
+RASTRO = {
+    "lote": "nLote",
+    "quantidade": decimal("qLote"),
+    "data_fabricacao": data("dFab"),
+    "data_validade": data("dVal"),
+    "codigo_agregacao": "cAgreg",
+}
+
 # Combustíveis (prod/comb): produto ANP, CIDE, encerrante e origem.
 COMBUSTIVEL = {
     "codigo_anp": "cProdANP",
@@ -488,6 +497,7 @@ def _item(det: dict) -> dict:
     return {
         "numero": pegar(det, "@nItem"),
         **mapear(prod, PRODUTO),
+        "rastreabilidade": [mapear(r, RASTRO) for r in pegar(prod, "rastro", padrao=[])],
         "combustivel": _combustivel(pegar(prod, "comb")),
         "informacoes_adicionais": pegar(det, "infAdProd"),
         "impostos": {
@@ -579,6 +589,7 @@ class ExtratorNFe(Extrator):
         "obsFisco",
         "origComb",
         "lacres",
+        "rastro",
     )
 
     def extrair(self, dados: dict[str, Any]) -> dict[str, Any]:

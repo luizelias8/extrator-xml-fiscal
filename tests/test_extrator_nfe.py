@@ -286,6 +286,7 @@ def test_valor_total_do_item(nfe):
 def test_item_sem_fci_difal_e_devolucao(nfe):
     item = nfe["itens"][0]
     assert item["combustivel"] is None
+    assert item["rastreabilidade"] == []
     assert item["indicador_escala_relevante"] is None
     assert item["codigo_beneficio_fiscal"] is None
     assert item["impostos"]["ii"] is None
@@ -706,3 +707,33 @@ def test_contingencia_pagamento_e_csrt(nfe, fixture_xml):
     }
     assert nota["responsavel_tecnico"]["id_csrt"] == "01"
     assert nota["responsavel_tecnico"]["hash_csrt"] == "RklDVElDSU8tSEFTSA=="
+
+
+def test_item_com_rastreabilidade(fixture_xml):
+    item = _primeiro_item_com(
+        fixture_xml,
+        {
+            "</prod>": (
+                "<rastro><nLote>LOTE-A</nLote><qLote>6.000</qLote>"
+                "<dFab>2026-10-01</dFab><dVal>2028-10-01</dVal></rastro>"
+                "<rastro><nLote>LOTE-B</nLote><qLote>4.000</qLote>"
+                "<dFab>2026-11-01</dFab><dVal>2028-11-01</dVal><cAgreg>7891234</cAgreg></rastro>"
+            ),
+        },
+    )
+    assert item["rastreabilidade"] == [
+        {
+            "lote": "LOTE-A",
+            "quantidade": Decimal("6"),
+            "data_fabricacao": date(2026, 10, 1),
+            "data_validade": date(2028, 10, 1),
+            "codigo_agregacao": None,
+        },
+        {
+            "lote": "LOTE-B",
+            "quantidade": Decimal("4"),
+            "data_fabricacao": date(2026, 11, 1),
+            "data_validade": date(2028, 11, 1),
+            "codigo_agregacao": "7891234",
+        },
+    ]
