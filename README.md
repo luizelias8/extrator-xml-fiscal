@@ -198,7 +198,7 @@ extrator-xml-fiscal xmls/ | jq -s 'map(select(.tipo == "NFe") | .totais.valor_to
 | CT-e (modelo 57) | `CTe` | Identificação, rota, participantes, tomador resolvido, valores e componentes, ICMS, IBS/CBS, carga, documentos transportados e protocolo |
 | CT-e OS (modelo 67) | `CTeOS` | O mesmo do CT-e, com tomador direto e dados do serviço no lugar da carga |
 | MDF-e (modelo 58) | `MDFe` | Identificação, carregamento e percurso, emitente, modal rodoviário detalhado, documentos por município de descarga, seguros, totais, lacres e protocolo |
-| NFS-e Padrão Nacional | `NFSe` | Dados da autorização (número, emitente, valores calculados) e da DPS (prestador, tomador, intermediário, serviço, ISSQN, PIS/COFINS e retenções), mais o IBS/CBS declarado e o calculado |
+| NFS-e Padrão Nacional | `NFSe` | Dados da autorização (número, emitente, valores calculados) e da DPS (prestador, tomador, intermediário, serviço, ISSQN, PIS/COFINS e retenções), mais o IBS/CBS declarado e o calculado. Também aceita a DPS sozinha, antes da autorização |
 | Eventos de NF-e/NFC-e | `EventoNFe` | Cancelamento, carta de correção, manifestação do destinatário etc. |
 | Eventos de CT-e | `EventoCTe` | Cancelamento, carta de correção, comprovante de entrega etc. |
 | Eventos de MDF-e | `EventoMDFe` | Cancelamento, encerramento, inclusão de condutor etc. |

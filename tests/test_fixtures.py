@@ -12,6 +12,7 @@ RAIZES_ESPERADAS = {
     "cte/cte_os_autorizado.xml": "cteOSProc",
     "mdfe/mdfe_autorizado.xml": "mdfeProc",
     "nfse/nfse_nacional.xml": "NFSe",
+    "nfse/dps_nacional.xml": "DPS",
     "eventos/evento_nfe_cancelamento.xml": "procEventoNFe",
     "eventos/evento_nfe_cancelamento_proc_canc.xml": "procCancNFe",
     "eventos/evento_nfe_carta_correcao.xml": "procEventoNFe",

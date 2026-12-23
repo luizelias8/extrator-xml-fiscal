@@ -422,3 +422,18 @@ def test_issqn_com_exigibilidade_suspensa(fixture_xml):
         "numero_processo": "000123420268260000",
     }
     assert issqn["beneficio_municipal"] is None
+
+
+def test_dps_sem_nfse(nfse, fixture_xml):
+    dps = extrair(fixture_xml("nfse/dps_nacional.xml"))
+    assert dps["tipo"] is TipoDocumento.NFSE
+    # Dados gerados pela autorização: ausentes.
+    for campo in ("versao", "chave", "numero", "status", "data_processamento"):
+        assert dps[campo] is None
+    assert dps["emitente"] is None
+    assert dps["valores"] is None
+    assert dps["ibs_cbs"]["calculado"] is None
+    # O que o prestador declarou: igual ao da NFS-e autorizada.
+    for campo in ("dps", "prestador", "tomador", "intermediario", "servico", "valores_servico"):
+        assert dps[campo] == nfse[campo]
+    assert dps["ibs_cbs"]["declarado"] == nfse["ibs_cbs"]["declarado"]

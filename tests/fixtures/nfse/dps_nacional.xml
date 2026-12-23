@@ -1,0 +1,146 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<DPS xmlns="http://www.sped.fazenda.gov.br/nfse" versao="1.00">
+  <infDPS Id="DPS355030821122233300018100001000000000000077">
+    <tpAmb>1</tpAmb>
+    <dhEmi>2026-12-05T16:19:30-03:00</dhEmi>
+    <verAplic>EMISSOR FICTICIO 1.0</verAplic>
+    <serie>1</serie>
+    <nDPS>77</nDPS>
+    <dCompet>2026-12-05</dCompet>
+    <tpEmit>1</tpEmit>
+    <cLocEmi>3550308</cLocEmi>
+    <prest>
+      <CNPJ>11222333000181</CNPJ>
+      <IM>12345678</IM>
+      <regTrib>
+        <opSimpNac>1</opSimpNac>
+        <regEspTrib>0</regEspTrib>
+      </regTrib>
+    </prest>
+    <toma>
+      <CNPJ>44555666000181</CNPJ>
+      <xNome>CLIENTE FICTICIO INDUSTRIA SA</xNome>
+      <end>
+        <endNac>
+          <cMun>3106200</cMun>
+          <CEP>30000000</CEP>
+        </endNac>
+        <xLgr>AVENIDA EXEMPLO</xLgr>
+        <nro>2000</nro>
+        <xBairro>DISTRITO INDUSTRIAL</xBairro>
+      </end>
+      <email>compras@cliente.example</email>
+    </toma>
+    <serv>
+      <locPrest>
+        <cLocPrestacao>3550308</cLocPrestacao>
+      </locPrest>
+      <cServ>
+        <cTribNac>010101</cTribNac>
+        <xDescServ>DESENVOLVIMENTO DE MODULO DE INTEGRACAO FISCAL - SERVICO FICTICIO</xDescServ>
+        <cNBS>115013000</cNBS>
+      </cServ>
+      <comExt>
+        <mdPrestacao>1</mdPrestacao>
+        <vincPrest>0</vincPrest>
+        <tpMoeda>220</tpMoeda>
+        <vServMoeda>200.00</vServMoeda>
+        <mecAFComexP>01</mecAFComexP>
+        <mecAFComexT>01</mecAFComexT>
+        <movTempBens>1</movTempBens>
+        <nDI>2600000001</nDI>
+        <nRE>260000000001</nRE>
+        <mdic>0</mdic>
+      </comExt>
+      <obra>
+        <inscImobFisc>000111222</inscImobFisc>
+        <end>
+          <CEP>01001000</CEP>
+          <xLgr>RUA DA OBRA FICTICIA</xLgr>
+          <nro>500</nro>
+          <xCpl>LOTE 2</xCpl>
+          <xBairro>CENTRO</xBairro>
+        </end>
+      </obra>
+      <infoCompl>
+        <idDocTec>ART-FICTICIA-1</idDocTec>
+        <docRef>DOC-REF-FICTICIO</docRef>
+        <xPed>PEDIDO-123</xPed>
+        <gItemPed>
+          <xItemPed>ITEM-1</xItemPed>
+          <xItemPed>ITEM-2</xItemPed>
+        </gItemPed>
+        <xInfComp>CONTRATO FICTICIO 123/2026</xInfComp>
+      </infoCompl>
+    </serv>
+    <valores>
+      <vServPrest>
+        <vServ>1000.00</vServ>
+      </vServPrest>
+      <trib>
+        <tribMun>
+          <tribISSQN>1</tribISSQN>
+          <BM>
+            <nBM>35503080100001</nBM>
+            <vRedBCBM>100.00</vRedBCBM>
+          </BM>
+          <tpRetISSQN>1</tpRetISSQN>
+        </tribMun>
+        <tribFed>
+          <piscofins>
+            <CST>01</CST>
+            <vBCPisCofins>1000.00</vBCPisCofins>
+            <pAliqPis>0.65</pAliqPis>
+            <pAliqCofins>3.00</pAliqCofins>
+            <vPis>6.50</vPis>
+            <vCofins>30.00</vCofins>
+            <tpRetPisCofins>2</tpRetPisCofins>
+          </piscofins>
+          <vRetIRRF>15.00</vRetIRRF>
+        </tribFed>
+        <totTrib>
+          <indTotTrib>0</indTotTrib>
+        </totTrib>
+      </trib>
+    </valores>
+    <IBSCBS>
+      <finNFSe>0</finNFSe>
+      <indFinal>0</indFinal>
+      <cIndOp>100301</cIndOp>
+      <indDest>0</indDest>
+      <valores>
+        <gReeRepRes>
+          <documentos>
+            <dFeNacional>
+              <tipoChaveDFe>1</tipoChaveDFe>
+              <xTipoChaveDFe>NFS-e</xTipoChaveDFe>
+              <chaveDFe>1234567890</chaveDFe>
+            </dFeNacional>
+            <fornec>
+              <CNPJ>44555666000181</CNPJ>
+              <xNome>FORNECEDOR FICTICIO LTDA</xNome>
+            </fornec>
+            <dtEmiDoc>2026-11-20</dtEmiDoc>
+            <dtCompDoc>2026-11-01</dtCompDoc>
+            <tpReeRepRes>01</tpReeRepRes>
+            <vlrReeRepRes>150.00</vlrReeRepRes>
+          </documentos>
+        </gReeRepRes>
+        <trib>
+          <gIBSCBS>
+            <CST>000</CST>
+            <cClassTrib>000001</cClassTrib>
+          </gIBSCBS>
+        </trib>
+      </valores>
+    </IBSCBS>
+  </infDPS>
+  <Signature xmlns="http://www.w3.org/2000/09/xmldsig#">
+    <SignedInfo>
+      <Reference URI="#DPS355030821122233300018100001000000000000077">
+        <DigestValue>RklDVElDSU8tRElHRVNULU5GU0U=</DigestValue>
+      </Reference>
+    </SignedInfo>
+    <SignatureValue>RklDVElDSU8tQVNTSU5BVFVSQQ==</SignatureValue>
+  </Signature>
+</DPS>

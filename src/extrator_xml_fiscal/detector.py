@@ -33,6 +33,8 @@ _TIPO_POR_RAIZ: dict[str, TipoDocumento] = {
     "mdfeProc": TipoDocumento.MDFE,
     "MDFe": TipoDocumento.MDFE,
     "NFSe": TipoDocumento.NFSE,
+    # DPS assinada, antes da autorização da NFS-e Nacional.
+    "DPS": TipoDocumento.NFSE,
     "procEventoNFe": TipoDocumento.EVENTO_NFE,
     # Cancelamento de NF-e no envelope de alguns sistemas: lote enviado + resposta.
     "procCancNFe": TipoDocumento.EVENTO_NFE,

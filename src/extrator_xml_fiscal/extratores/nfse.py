@@ -7,6 +7,9 @@ A NFS-e Nacional tem duas partes:
 - `DPS` (Declaração de Prestação de Serviço): o que o prestador declarou
   (tomador, intermediário, serviço, tributação).
 
+A DPS também é aceita sozinha (raiz `DPS`), antes da autorização: nesse caso
+os campos de `infNFSe` ficam nulos, como a NF-e sem protocolo.
+
 As NFS-e dos padrões municipais (ABRASF e outros) não são atendidas.
 """
 
@@ -450,7 +453,7 @@ def _ibs_cbs(inf_nfse: Any, inf_dps: Any) -> dict | None:
 
 @registrar
 class ExtratorNFSe(Extrator):
-    """Extrai NFS-e do Padrão Nacional."""
+    """Extrai NFS-e do Padrão Nacional, autorizada ou só a DPS assinada."""
 
     tipos = (TipoDocumento.NFSE,)
     force_list = ("xItemPed", "documentos")
@@ -459,7 +462,7 @@ class ExtratorNFSe(Extrator):
         nfse = pegar(dados, "NFSe")
         inf = pegar(nfse, "infNFSe")
         emit = pegar(inf, "emit")
-        dps = pegar(inf, "DPS")
+        dps = pegar(dados, "DPS") if nfse is None else pegar(inf, "DPS")
         inf_dps = pegar(dps, "infDPS")
 
         return {
