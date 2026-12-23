@@ -229,6 +229,13 @@ TOTAIS_ICMS = {
     "icms_st": decimal("vST"),
     "fcp_st": decimal("vFCPST"),
     "fcp_st_retido": decimal("vFCPSTRet"),
+    # ICMS monofásico sobre combustíveis: próprio, sujeito a retenção e retido.
+    "quantidade_base_monofasico": decimal("qBCMono"),
+    "icms_monofasico": decimal("vICMSMono"),
+    "quantidade_base_monofasico_retencao": decimal("qBCMonoReten"),
+    "icms_monofasico_retencao": decimal("vICMSMonoReten"),
+    "quantidade_base_monofasico_retido": decimal("qBCMonoRet"),
+    "icms_monofasico_retido": decimal("vICMSMonoRet"),
     "produtos": decimal("vProd"),
     "frete": decimal("vFrete"),
     "seguro": decimal("vSeg"),
@@ -251,6 +258,15 @@ RETENCOES = {
     "irrf": decimal("vIRRF"),
     "base_calculo_previdencia": decimal("vBCRetPrev"),
     "previdencia": decimal("vRetPrev"),
+}
+
+TOTAIS_IBS_CBS_MONOFASICO = {
+    "ibs": decimal("vIBSMono"),
+    "cbs": decimal("vCBSMono"),
+    "ibs_retencao": decimal("vIBSMonoReten"),
+    "cbs_retencao": decimal("vCBSMonoReten"),
+    "ibs_retido": decimal("vIBSMonoRet"),
+    "cbs_retido": decimal("vCBSMonoRet"),
 }
 
 TOTAIS_IBS_CBS_ESFERA = {
@@ -421,6 +437,11 @@ def _totais_ibs_cbs(dados: Any) -> dict | None:
         "cbs": opcional(
             pegar(dados, "gCBS"),
             {**TOTAIS_IBS_CBS_ESFERA, "valor": decimal("vCBS"), **TOTAIS_CREDITO_PRESUMIDO},
+        ),
+        "monofasico": opcional(pegar(dados, "gMono"), TOTAIS_IBS_CBS_MONOFASICO),
+        "estorno_credito": opcional(
+            pegar(dados, "gEstornoCred"),
+            {"ibs": decimal("vIBSEstCred"), "cbs": decimal("vCBSEstCred")},
         ),
     }
 

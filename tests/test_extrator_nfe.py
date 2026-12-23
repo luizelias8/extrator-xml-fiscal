@@ -470,3 +470,42 @@ def test_icms_efetivo(fixture_xml):
     assert icms["base_calculo_efetiva"] == Decimal("250.00")
     assert icms["aliquota_efetiva"] == Decimal("18")
     assert icms["valor_efetivo"] == Decimal("45.00")
+
+
+def test_totais_monofasico_e_estorno(nfe, fixture_xml):
+    assert nfe["totais"]["icms_monofasico"] is None
+    assert nfe["totais"]["ibs_cbs"]["monofasico"] is None
+    assert nfe["totais"]["ibs_cbs"]["estorno_credito"] is None
+
+    xml = fixture_xml("nfe/nfe_autorizada.xml").read_text(encoding="utf-8")
+    mono_icms = (
+        "<qBCMono>100.0000</qBCMono><vICMSMono>120.00</vICMSMono>"
+        "<qBCMonoReten>50.0000</qBCMonoReten><vICMSMonoReten>60.00</vICMSMonoReten>"
+        "<qBCMonoRet>10.0000</qBCMonoRet><vICMSMonoRet>12.00</vICMSMonoRet>"
+    )
+    mono_ibs_cbs = (
+        "<gMono><vIBSMono>1.00</vIBSMono><vCBSMono>9.00</vCBSMono>"
+        "<vIBSMonoReten>0.50</vIBSMonoReten><vCBSMonoReten>4.50</vCBSMonoReten>"
+        "<vIBSMonoRet>0.10</vIBSMonoRet><vCBSMonoRet>0.90</vCBSMonoRet></gMono>"
+        "<gEstornoCred><vIBSEstCred>0.20</vIBSEstCred><vCBSEstCred>1.80</vCBSEstCred>"
+        "</gEstornoCred>"
+    )
+    xml = xml.replace("<vProd>500.00</vProd>", mono_icms + "<vProd>500.00</vProd>", 1)
+    xml = xml.replace("</IBSCBSTot>", mono_ibs_cbs + "</IBSCBSTot>", 1)
+    totais = extrair(xml)["totais"]
+    assert totais["quantidade_base_monofasico"] == Decimal("100")
+    assert totais["icms_monofasico"] == Decimal("120.00")
+    assert totais["icms_monofasico_retencao"] == Decimal("60.00")
+    assert totais["icms_monofasico_retido"] == Decimal("12.00")
+    assert totais["ibs_cbs"]["monofasico"] == {
+        "ibs": Decimal("1.00"),
+        "cbs": Decimal("9.00"),
+        "ibs_retencao": Decimal("0.50"),
+        "cbs_retencao": Decimal("4.50"),
+        "ibs_retido": Decimal("0.10"),
+        "cbs_retido": Decimal("0.90"),
+    }
+    assert totais["ibs_cbs"]["estorno_credito"] == {
+        "ibs": Decimal("0.20"),
+        "cbs": Decimal("1.80"),
+    }
