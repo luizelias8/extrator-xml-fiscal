@@ -3,6 +3,7 @@ from datetime import date, datetime, timedelta, timezone
 import pytest
 
 from extrator_xml_fiscal import TipoDocumento, extrair
+from extrator_xml_fiscal.erros import TipoNaoSuportadoError
 
 BRASILIA = timezone(timedelta(hours=-3))
 CHAVE_NFE = "35261211222333000181550010000012341123456784"
@@ -32,7 +33,25 @@ def test_cancelamento_nfe(fixture_xml):
 def test_cancelamento_nfe_no_envelope_proc_canc(fixture_xml):
     padrao = extrair(fixture_xml("eventos/evento_nfe_cancelamento.xml"))
     proc_canc = extrair(fixture_xml("eventos/evento_nfe_cancelamento_proc_canc.xml"))
+    canc_nfe = extrair(fixture_xml("eventos/evento_nfe_cancelamento_canc_nfe.xml"))
     assert proc_canc == padrao
+    assert canc_nfe == padrao
+
+
+def test_canc_nfe_usa_retorno_de_ret_canc_nfe():
+    xml = (
+        "<procCancNFe><cancNFe><procEventoNFe><evento><infEvento>"
+        "<chNFe>1</chNFe><tpEvento>110111</tpEvento>"
+        "</infEvento></evento></procEventoNFe></cancNFe>"
+        "<retCancNFe><retEnvEvento><retEvento><infEvento><cStat>135</cStat>"
+        "</infEvento></retEvento></retEnvEvento></retCancNFe></procCancNFe>"
+    )
+    assert extrair(xml)["retorno"]["status"] == "135"
+
+
+def test_proc_canc_desconhecido_da_erro():
+    with pytest.raises(TipoNaoSuportadoError, match="procCancNFe não reconhecido"):
+        extrair("<procCancNFe><outro/></procCancNFe>")
 
 
 def test_proc_canc_sem_resposta_tem_retorno_nulo():

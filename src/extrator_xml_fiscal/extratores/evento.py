@@ -8,9 +8,10 @@ envelope e da chave:
     procEventoMDFe / eventoMDFe  / infEvento (chMDFe) + retEventoMDFe
 
 Alguns sistemas guardam o cancelamento de NF-e num envelope próprio, que junta
-o lote enviado com a resposta da SEFAZ:
+o lote enviado com a resposta da SEFAZ. Há duas variantes:
 
-    procCancNFe / envEvento / evento / infEvento + retEnvEvento / retEvento
+    procCancNFe / envEvento / evento + retEnvEvento / retEvento
+    procCancNFe / cancNFe / procEventoNFe + retCancNFe / retEnvEvento / retEvento
 
 Os detalhes (`detEvento`) variam conforme o tipo do evento. No CT-e e no MDF-e
 eles ficam dentro de um grupo específico (ex.: `evCancCTe`), que é desembrulhado.
@@ -23,6 +24,7 @@ from typing import Any
 
 from extrator_xml_fiscal.conversores import Campo, data, data_hora
 from extrator_xml_fiscal.detector import TipoDocumento
+from extrator_xml_fiscal.erros import TipoNaoSuportadoError
 from extrator_xml_fiscal.extratores.base import Extrator, registrar
 from extrator_xml_fiscal.utilitarios import mapear, pegar
 
@@ -157,6 +159,24 @@ def _detalhes(det_evento: Any) -> dict[str, Any]:
     return detalhes
 
 
+def _proc_canc(conteudo: Any) -> tuple[Any, Any]:
+    """Evento e retorno do envelope procCancNFe, nas suas duas variantes."""
+    if pegar(conteudo, "envEvento") is not None:
+        evento = pegar(conteudo, "envEvento", "evento")
+        retorno = pegar(conteudo, "retEnvEvento", "retEvento", "infEvento")
+    else:
+        proc = pegar(conteudo, "cancNFe", "procEventoNFe")
+        evento = pegar(proc, "evento")
+        retorno = pegar(proc, "retEvento", "infEvento")
+        if retorno is None:
+            retorno = pegar(conteudo, "retCancNFe", "retEnvEvento", "retEvento", "infEvento")
+    if evento is None:
+        raise TipoNaoSuportadoError(
+            "Envelope procCancNFe não reconhecido: sem envEvento nem cancNFe/procEventoNFe."
+        )
+    return evento, retorno
+
+
 def _descricao(familia: _Familia, tipo_evento: Any, det_evento: Any) -> Any:
     if tipo_evento in familia.descricoes:
         return familia.descricoes[tipo_evento]
@@ -174,9 +194,7 @@ class ExtratorEvento(Extrator):
         raiz, conteudo = next(iter(dados.items()))
         if raiz == "procCancNFe":
             familia = _FAMILIAS[TipoDocumento.EVENTO_NFE]
-            evento = pegar(conteudo, "envEvento", "evento")
-            retorno = pegar(conteudo, "retEnvEvento", "retEvento", "infEvento")
-            return self._evento(familia, evento, retorno)
+            return self._evento(familia, *_proc_canc(conteudo))
 
         familia = next(f for f in _FAMILIAS.values() if raiz in (f.proc, f.evento))
         if raiz == familia.proc:

@@ -209,7 +209,8 @@ Os documentos podem vir com o protocolo de autorização (`nfeProc`, `cteProc`,
 `procEventoNFe`...) ou só assinados (`NFe`, `CTe`, `evento`...). Sem protocolo,
 o campo `protocolo` (ou `retorno`, nos eventos) é `null`. O cancelamento de
 NF-e também é reconhecido no envelope `procCancNFe`, usado por alguns sistemas,
-que junta o lote enviado (`envEvento`) e a resposta da SEFAZ (`retEnvEvento`).
+que junta o evento enviado e a resposta da SEFAZ (nas variantes com `envEvento`
+ou com `cancNFe`).
 
 Todos os eventos têm o mesmo formato: `tipo_evento`, `descricao`, `chave`,
 `sequencia`, `data_evento`, `autor`, `detalhes` e `retorno`.
