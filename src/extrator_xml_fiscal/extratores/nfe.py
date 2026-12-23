@@ -302,6 +302,25 @@ def _ipi(dados: Any) -> dict | None:
     }
 
 
+def _observacoes(dados: Any, tag: str) -> list[dict]:
+    """obsCont ou obsFisco: o nome do campo vem no atributo xCampo."""
+    return [
+        {"campo": pegar(obs, "@xCampo"), "texto": pegar(obs, "xTexto")}
+        for obs in pegar(dados, tag, padrao=[])
+    ]
+
+
+def _informacoes_adicionais(dados: Any) -> dict | None:
+    if dados is None:
+        return None
+    return {
+        "contribuinte": pegar(dados, "infCpl"),
+        "fisco": pegar(dados, "infAdFisco"),
+        "observacoes_contribuinte": _observacoes(dados, "obsCont"),
+        "observacoes_fisco": _observacoes(dados, "obsFisco"),
+    }
+
+
 def _documento_referenciado(nf_ref: dict) -> dict:
     grupo, dados = next(iter(nf_ref.items()))
     if isinstance(dados, dict):
@@ -417,6 +436,11 @@ class ExtratorNFe(Extrator):
             ],
             "emitente": participante(pegar(inf, "emit"), EMITENTE, "enderEmit"),
             "destinatario": participante(pegar(inf, "dest"), DESTINATARIO, "enderDest"),
+            # Pessoas autorizadas a baixar o XML na SEFAZ (ex.: o contador).
+            "autorizados_xml": [
+                mapear(aut, {"cnpj": "CNPJ", "cpf": "CPF"})
+                for aut in pegar(inf, "autXML", padrao=[])
+            ],
             "itens": [_item(det) for det in pegar(inf, "det", padrao=[])],
             "totais": {
                 **mapear(pegar(total, "ICMSTot"), TOTAIS_ICMS),
@@ -428,9 +452,7 @@ class ExtratorNFe(Extrator):
             "cobranca": _cobranca(pegar(inf, "cobr")),
             "pagamentos": [_pagamento(p) for p in pegar(pag, "detPag", padrao=[])],
             "troco": para_decimal(pegar(pag, "vTroco")),
-            "informacoes_adicionais": opcional(
-                pegar(inf, "infAdic"), {"contribuinte": "infCpl", "fisco": "infAdFisco"}
-            ),
+            "informacoes_adicionais": _informacoes_adicionais(pegar(inf, "infAdic")),
             "responsavel_tecnico": opcional(pegar(inf, "infRespTec"), RESPONSAVEL_TECNICO),
             "qr_code": pegar(supl, "qrCode"),
             "url_consulta": pegar(supl, "urlChave"),

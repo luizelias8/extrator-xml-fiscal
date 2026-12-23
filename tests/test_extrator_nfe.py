@@ -159,6 +159,31 @@ def test_transporte_cobranca_e_pagamento(nfe):
     )
 
 
+def test_observacoes_e_autorizados_xml(nfe):
+    adicionais = nfe["informacoes_adicionais"]
+    assert adicionais["fisco"] is None
+    assert adicionais["observacoes_contribuinte"] == [
+        {"campo": "PEDIDO", "texto": "PED-FICTICIO-77"},
+        {"campo": "VENDEDOR", "texto": "VENDEDOR FICTICIO"},
+    ]
+    assert adicionais["observacoes_fisco"] == [
+        {"campo": "REGIME", "texto": "OBSERVACAO FICTICIA AO FISCO"}
+    ]
+    assert nfe["autorizados_xml"] == [{"cnpj": None, "cpf": "12345678909"}]
+
+
+def test_sem_observacoes_e_autorizados(nfce, fixture_xml):
+    assert nfce["autorizados_xml"] == []
+    assert nfce["informacoes_adicionais"] is None
+    # infAdic só com texto: as listas de observações ficam vazias.
+    xml = fixture_xml("nfe/nfe_autorizada.xml").read_text(encoding="utf-8")
+    inicio = xml.index("<obsCont")
+    fim = xml.index("</infAdic>")
+    adicionais = extrair(xml[:inicio] + xml[fim:])["informacoes_adicionais"]
+    assert adicionais["observacoes_contribuinte"] == []
+    assert adicionais["observacoes_fisco"] == []
+
+
 def test_protocolo(nfe):
     assert nfe["protocolo"] == {
         "numero": "135260000000001",
