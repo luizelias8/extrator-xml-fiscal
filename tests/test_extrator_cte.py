@@ -164,6 +164,58 @@ def test_cte_sem_protocolo_e_complementar():
     assert cte["ctes_complementados"] == ["35261277888999000181570010000008901345678907"]
 
 
+def test_complemento(cte):
+    assert cte["caracteristica_transporte"] == "ENTREGA AGENDADA"
+    assert cte["caracteristica_servico"] is None
+    assert cte["funcionario_emissor"] == "EMISSOR FICTICIO"
+    assert cte["fluxo"] == {"origem": "SAO", "passagens": ["CPS"], "destino": "BHZ", "rota": None}
+    assert cte["prazo_entrega"] == {
+        "tipo_data": "2",
+        "data_programada": date(2026, 12, 3),
+        "data_inicial": None,
+        "data_final": None,
+        "tipo_hora": "0",
+        "hora_programada": None,
+        "hora_inicial": None,
+        "hora_final": None,
+    }
+    assert cte["municipio_origem_calculo"] == "SAO PAULO"
+    assert cte["municipio_destino_calculo"] == "BELO HORIZONTE"
+    assert cte["observacoes_contribuinte"] == []
+    assert cte["observacoes_fisco"] == [
+        {"campo": "REGIME", "texto": "OBSERVACAO FICTICIA AO FISCO"}
+    ]
+
+
+def test_prazo_entrega_no_periodo_e_no_intervalo():
+    xml = """<CTe><infCte Id="CTe1" versao="4.00"><ide><mod>57</mod></ide><compl>
+      <fluxo><xOrig>SAO</xOrig><xDest>BHZ</xDest></fluxo>
+      <Entrega><noPeriodo><tpPer>4</tpPer><dIni>2026-12-03</dIni><dFim>2026-12-05</dFim>
+      </noPeriodo><noInter><tpHor>4</tpHor><hIni>08:00:00</hIni><hFim>12:00:00</hFim>
+      </noInter></Entrega></compl></infCte></CTe>"""
+    cte = extrair(xml)
+    assert cte["prazo_entrega"] == {
+        "tipo_data": "4",
+        "data_programada": None,
+        "data_inicial": date(2026, 12, 3),
+        "data_final": date(2026, 12, 5),
+        "tipo_hora": "4",
+        "hora_programada": None,
+        "hora_inicial": "08:00:00",
+        "hora_final": "12:00:00",
+    }
+    assert cte["fluxo"]["passagens"] == []
+
+
+def test_sem_complemento():
+    cte = extrair(
+        """<CTe><infCte Id="CTe1" versao="4.00"><ide><mod>57</mod></ide></infCte></CTe>"""
+    )
+    assert cte["fluxo"] is None
+    assert cte["prazo_entrega"] is None
+    assert cte["observacoes_fisco"] == []
+
+
 def test_cobranca_autorizados_e_responsavel_tecnico(cte):
     assert cte["codigo_uf"] == "35"
     assert cte["cobranca"] == {

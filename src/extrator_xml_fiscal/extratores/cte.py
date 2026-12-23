@@ -220,6 +220,51 @@ def _servico(inf_servico: Any) -> dict | None:
     }
 
 
+# Prazo de entrega: a data vem em semData, comData ou noPeriodo, e a hora em
+# semHora, comHora ou noInter; o tipo (tpPer/tpHor) diz qual foi usado.
+PRAZO_DATA = {
+    "data_programada": data("dProg"),
+    "data_inicial": data("dIni"),
+    "data_final": data("dFim"),
+}
+PRAZO_HORA = {"hora_programada": "hProg", "hora_inicial": "hIni", "hora_final": "hFim"}
+
+
+def _primeiro_grupo(dados: Any, nomes: tuple[str, ...]) -> Any:
+    return next((pegar(dados, nome) for nome in nomes if pegar(dados, nome) is not None), None)
+
+
+def _prazo_entrega(entrega: Any) -> dict | None:
+    if entrega is None:
+        return None
+    grupo_data = _primeiro_grupo(entrega, ("semData", "comData", "noPeriodo"))
+    grupo_hora = _primeiro_grupo(entrega, ("semHora", "comHora", "noInter"))
+    return {
+        "tipo_data": pegar(grupo_data, "tpPer"),
+        **mapear(grupo_data, PRAZO_DATA),
+        "tipo_hora": pegar(grupo_hora, "tpHor"),
+        **mapear(grupo_hora, PRAZO_HORA),
+    }
+
+
+def _fluxo(fluxo: Any) -> dict | None:
+    if fluxo is None:
+        return None
+    return {
+        "origem": pegar(fluxo, "xOrig"),
+        "passagens": [pegar(p, "xPass") for p in pegar(fluxo, "pass", padrao=[])],
+        "destino": pegar(fluxo, "xDest"),
+        "rota": pegar(fluxo, "xRota"),
+    }
+
+
+def _observacoes(compl: Any, tag: str) -> list[dict]:
+    return [
+        {"campo": pegar(o, "@xCampo"), "texto": pegar(o, "xTexto")}
+        for o in pegar(compl, tag, padrao=[])
+    ]
+
+
 def _documentos(inf_doc: Any) -> dict | None:
     if inf_doc is None:
         return None
@@ -245,6 +290,8 @@ class ExtratorCTe(Extrator):
         "infCteComp",
         "dup",
         "autXML",
+        "ObsFisco",
+        "pass",
     )
 
     def extrair(self, dados: dict[str, Any]) -> dict[str, Any]:
@@ -285,11 +332,17 @@ class ExtratorCTe(Extrator):
                 pegar(norm, "infCteSub"), {"chave": "chCte", "altera_tomador": "indAlteraToma"}
             ),
             "ctes_complementados": [pegar(c, "chCTe") for c in pegar(inf, "infCteComp", padrao=[])],
+            # Complemento (compl).
+            "caracteristica_transporte": pegar(compl, "xCaracAd"),
+            "caracteristica_servico": pegar(compl, "xCaracSer"),
+            "funcionario_emissor": pegar(compl, "xEmi"),
+            "fluxo": _fluxo(pegar(compl, "fluxo")),
+            "prazo_entrega": _prazo_entrega(pegar(compl, "Entrega")),
+            "municipio_origem_calculo": pegar(compl, "origCalc"),
+            "municipio_destino_calculo": pegar(compl, "destCalc"),
             "observacoes": pegar(compl, "xObs"),
-            "observacoes_contribuinte": [
-                {"campo": pegar(o, "@xCampo"), "texto": pegar(o, "xTexto")}
-                for o in pegar(compl, "ObsCont", padrao=[])
-            ],
+            "observacoes_contribuinte": _observacoes(compl, "ObsCont"),
+            "observacoes_fisco": _observacoes(compl, "ObsFisco"),
             "autorizados_xml": autorizados_xml(inf),
             "responsavel_tecnico": opcional(pegar(inf, "infRespTec"), RESPONSAVEL_TECNICO),
             "qr_code": pegar(documento, "infCTeSupl", "qrCodCTe"),

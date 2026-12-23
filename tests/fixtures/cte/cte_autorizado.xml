@@ -36,7 +36,30 @@
         </toma3>
       </ide>
       <compl>
+        <xCaracAd>ENTREGA AGENDADA</xCaracAd>
+        <xEmi>EMISSOR FICTICIO</xEmi>
+        <fluxo>
+          <xOrig>SAO</xOrig>
+          <pass>
+            <xPass>CPS</xPass>
+          </pass>
+          <xDest>BHZ</xDest>
+        </fluxo>
+        <Entrega>
+          <comData>
+            <tpPer>2</tpPer>
+            <dProg>2026-12-03</dProg>
+          </comData>
+          <semHora>
+            <tpHor>0</tpHor>
+          </semHora>
+        </Entrega>
+        <origCalc>SAO PAULO</origCalc>
+        <destCalc>BELO HORIZONTE</destCalc>
         <xObs>DOCUMENTO FICTICIO GERADO PARA TESTES</xObs>
+        <ObsFisco xCampo="REGIME">
+          <xTexto>OBSERVACAO FICTICIA AO FISCO</xTexto>
+        </ObsFisco>
       </compl>
       <emit>
         <CNPJ>77888999000181</CNPJ>
