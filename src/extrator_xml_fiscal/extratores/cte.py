@@ -14,6 +14,9 @@ from extrator_xml_fiscal.conversores import data, data_hora, decimal, para_decim
 from extrator_xml_fiscal.detector import TipoDocumento
 from extrator_xml_fiscal.extratores.base import Extrator, registrar
 from extrator_xml_fiscal.extratores.comum import (
+    RESPONSAVEL_TECNICO,
+    autorizados_xml,
+    cobranca,
     ibs_cbs,
     imposto_com_grupo,
     opcional,
@@ -25,6 +28,7 @@ from extrator_xml_fiscal.utilitarios import mapear, pegar
 # --- Identificação (ide) -----------------------------------------------------
 
 IDE = {
+    "codigo_uf": "cUF",
     "modelo": "mod",
     "serie": "serie",
     "numero": "nCT",
@@ -188,6 +192,8 @@ def _impostos(imp: Any) -> dict | None:
         "tributos_aproximados": para_decimal(pegar(imp, "vTotTrib")),
         "informacoes_fisco": pegar(imp, "infAdFisco"),
         "ibs_cbs": ibs_cbs(pegar(imp, "IBSCBS")),
+        # Valor total do documento com IBS e CBS (Reforma Tributária).
+        "valor_total_com_ibs_cbs": para_decimal(pegar(imp, "vTotDFe")),
     }
 
 
@@ -229,7 +235,17 @@ class ExtratorCTe(Extrator):
     """Extrai CT-e e CT-e OS, com ou sem o envelope de protocolo."""
 
     tipos = (TipoDocumento.CTE, TipoDocumento.CTE_OS)
-    force_list = ("Comp", "infQ", "infNFe", "infNF", "infOutros", "ObsCont", "infCteComp")
+    force_list = (
+        "Comp",
+        "infQ",
+        "infNFe",
+        "infNF",
+        "infOutros",
+        "ObsCont",
+        "infCteComp",
+        "dup",
+        "autXML",
+    )
 
     def extrair(self, dados: dict[str, Any]) -> dict[str, Any]:
         raiz, conteudo = next(iter(dados.items()))
@@ -264,12 +280,18 @@ class ExtratorCTe(Extrator):
             "documentos": _documentos(pegar(norm, "infDoc")),
             # Cada modal (rodo, aereo, aquav, ferrov, duto, rodoOS) tem leiaute próprio.
             "dados_modal": sem_atributos(pegar(norm, "infModal")),
+            "cobranca": cobranca(pegar(norm, "cobr")),
+            "cte_substituido": opcional(
+                pegar(norm, "infCteSub"), {"chave": "chCte", "altera_tomador": "indAlteraToma"}
+            ),
             "ctes_complementados": [pegar(c, "chCTe") for c in pegar(inf, "infCteComp", padrao=[])],
             "observacoes": pegar(compl, "xObs"),
             "observacoes_contribuinte": [
                 {"campo": pegar(o, "@xCampo"), "texto": pegar(o, "xTexto")}
                 for o in pegar(compl, "ObsCont", padrao=[])
             ],
+            "autorizados_xml": autorizados_xml(inf),
+            "responsavel_tecnico": opcional(pegar(inf, "infRespTec"), RESPONSAVEL_TECNICO),
             "qr_code": pegar(documento, "infCTeSupl", "qrCodCTe"),
             "protocolo": opcional(protocolo, PROTOCOLO),
         }

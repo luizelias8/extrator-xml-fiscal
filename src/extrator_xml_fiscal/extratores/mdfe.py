@@ -9,7 +9,12 @@ from typing import Any
 from extrator_xml_fiscal.conversores import data_hora, decimal, inteiro
 from extrator_xml_fiscal.detector import TipoDocumento
 from extrator_xml_fiscal.extratores.base import Extrator, registrar
-from extrator_xml_fiscal.extratores.comum import ENDERECO, opcional, sem_atributos
+from extrator_xml_fiscal.extratores.comum import (
+    ENDERECO,
+    autorizados_xml,
+    opcional,
+    sem_atributos,
+)
 from extrator_xml_fiscal.utilitarios import mapear, pegar
 
 # --- Identificação (ide) -----------------------------------------------------
@@ -248,9 +253,7 @@ class ExtratorMDFe(Extrator):
             "produto_predominante": opcional(pegar(inf, "prodPred"), PRODUTO_PREDOMINANTE),
             "totais": opcional(pegar(inf, "tot"), TOTAIS),
             "lacres": [pegar(lacre, "nLacre") for lacre in pegar(inf, "lacres", padrao=[])],
-            "autorizados_xml": [
-                mapear(a, {"cnpj": "CNPJ", "cpf": "CPF"}) for a in pegar(inf, "autXML", padrao=[])
-            ],
+            "autorizados_xml": autorizados_xml(inf),
             "informacoes_adicionais": None
             if inf_adic is None
             else {

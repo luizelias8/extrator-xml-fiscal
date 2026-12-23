@@ -2,7 +2,7 @@
 
 from typing import Any
 
-from extrator_xml_fiscal.conversores import Campo, decimal, para_decimal
+from extrator_xml_fiscal.conversores import Campo, data, decimal, para_decimal
 from extrator_xml_fiscal.utilitarios import grupo_por_prefixo, mapear, pegar
 
 ENDERECO = {
@@ -20,6 +20,23 @@ ENDERECO = {
 }
 
 
+RESPONSAVEL_TECNICO = {
+    "cnpj": "CNPJ",
+    "contato": "xContato",
+    "email": "email",
+    "telefone": "fone",
+}
+
+FATURA = {
+    "numero": "nFat",
+    "valor_original": decimal("vOrig"),
+    "desconto": decimal("vDesc"),
+    "valor_liquido": decimal("vLiq"),
+}
+
+DUPLICATA = {"numero": "nDup", "vencimento": data("dVenc"), "valor": decimal("vDup")}
+
+
 def opcional(dados: Any, campos: dict[str, str | Campo]) -> dict | None:
     """Mapeia um grupo opcional: `None` se o grupo não existir no XML."""
     return None if dados is None else mapear(dados, campos)
@@ -33,6 +50,21 @@ def participante(dados: Any, campos: dict[str, str | Campo], tag_endereco: str) 
         **mapear(dados, campos),
         "endereco": opcional(pegar(dados, tag_endereco), ENDERECO),
     }
+
+
+def cobranca(dados: Any) -> dict | None:
+    """Grupo cobr (NF-e e CT-e): fatura e duplicatas. `dup` deve estar no force_list."""
+    if dados is None:
+        return None
+    return {
+        "fatura": opcional(pegar(dados, "fat"), FATURA),
+        "duplicatas": [mapear(dup, DUPLICATA) for dup in pegar(dados, "dup", padrao=[])],
+    }
+
+
+def autorizados_xml(inf: Any) -> list[dict]:
+    """autXML: pessoas autorizadas a baixar o XML. `autXML` deve estar no force_list."""
+    return [mapear(aut, {"cnpj": "CNPJ", "cpf": "CPF"}) for aut in pegar(inf, "autXML", padrao=[])]
 
 
 def imposto_com_grupo(dados: Any, prefixo: str, campos: dict[str, str | Campo]) -> dict | None:

@@ -11,6 +11,9 @@ from extrator_xml_fiscal.detector import TipoDocumento
 from extrator_xml_fiscal.extratores.base import Extrator, registrar
 from extrator_xml_fiscal.extratores.comum import (
     ENDERECO,
+    RESPONSAVEL_TECNICO,
+    autorizados_xml,
+    cobranca,
     ibs_cbs,
     imposto_com_grupo,
     opcional,
@@ -57,13 +60,6 @@ DOCUMENTO_REFERENCIADO = {
     "numero": "nNF",
     "numero_ecf": "nECF",
     "numero_coo": "nCOO",
-}
-
-RESPONSAVEL_TECNICO = {
-    "cnpj": "CNPJ",
-    "contato": "xContato",
-    "email": "email",
-    "telefone": "fone",
 }
 
 # --- Participantes -----------------------------------------------------------
@@ -302,15 +298,6 @@ VOLUME = {
     "peso_bruto": decimal("pesoB"),
 }
 
-FATURA = {
-    "numero": "nFat",
-    "valor_original": decimal("vOrig"),
-    "desconto": decimal("vDesc"),
-    "valor_liquido": decimal("vLiq"),
-}
-
-DUPLICATA = {"numero": "nDup", "vencimento": data("dVenc"), "valor": decimal("vDup")}
-
 PAGAMENTO = {
     "indicador": "indPag",
     "forma": "tPag",
@@ -457,15 +444,6 @@ def _transporte(dados: Any) -> dict | None:
     }
 
 
-def _cobranca(dados: Any) -> dict | None:
-    if dados is None:
-        return None
-    return {
-        "fatura": opcional(pegar(dados, "fat"), FATURA),
-        "duplicatas": [mapear(dup, DUPLICATA) for dup in pegar(dados, "dup", padrao=[])],
-    }
-
-
 def _pagamento(det_pag: dict) -> dict:
     return {**mapear(det_pag, PAGAMENTO), "cartao": opcional(pegar(det_pag, "card"), CARTAO)}
 
@@ -497,10 +475,7 @@ class ExtratorNFe(Extrator):
             "local_retirada": _local(pegar(inf, "retirada")),
             "local_entrega": _local(pegar(inf, "entrega")),
             # Pessoas autorizadas a baixar o XML na SEFAZ (ex.: o contador).
-            "autorizados_xml": [
-                mapear(aut, {"cnpj": "CNPJ", "cpf": "CPF"})
-                for aut in pegar(inf, "autXML", padrao=[])
-            ],
+            "autorizados_xml": autorizados_xml(inf),
             "itens": [_item(det) for det in pegar(inf, "det", padrao=[])],
             "totais": {
                 **mapear(pegar(total, "ICMSTot"), TOTAIS_ICMS),
@@ -510,7 +485,7 @@ class ExtratorNFe(Extrator):
                 "retencoes": opcional(pegar(total, "retTrib"), RETENCOES),
             },
             "transporte": _transporte(pegar(inf, "transp")),
-            "cobranca": _cobranca(pegar(inf, "cobr")),
+            "cobranca": cobranca(pegar(inf, "cobr")),
             "pagamentos": [_pagamento(p) for p in pegar(pag, "detPag", padrao=[])],
             "troco": para_decimal(pegar(pag, "vTroco")),
             "informacoes_adicionais": _informacoes_adicionais(pegar(inf, "infAdic")),

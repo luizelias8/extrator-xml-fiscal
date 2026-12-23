@@ -132,7 +132,29 @@
             <RNTRC>12345678</RNTRC>
           </rodo>
         </infModal>
+        <cobr>
+          <fat>
+            <nFat>890</nFat>
+            <vOrig>350.00</vOrig>
+            <vDesc>0.00</vDesc>
+            <vLiq>350.00</vLiq>
+          </fat>
+          <dup>
+            <nDup>001</nDup>
+            <dVenc>2027-01-05</dVenc>
+            <vDup>350.00</vDup>
+          </dup>
+        </cobr>
       </infCTeNorm>
+      <autXML>
+        <CNPJ>44555666000181</CNPJ>
+      </autXML>
+      <infRespTec>
+        <CNPJ>99888777000100</CNPJ>
+        <xContato>SUPORTE DO EMISSOR FICTICIO</xContato>
+        <email>suporte@emissor.example</email>
+        <fone>1140000000</fone>
+      </infRespTec>
     </infCte>
     <infCTeSupl>
       <qrCodCTe><![CDATA[https://dfe-portal.svrs.rs.gov.br/cte/qrCode?chCTe=35261277888999000181570010000008901345678907&tpAmb=1]]></qrCodCTe>

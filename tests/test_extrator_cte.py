@@ -1,5 +1,5 @@
 import json
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal
 
 import pytest
@@ -162,6 +162,51 @@ def test_cte_sem_protocolo_e_complementar():
     assert cte["protocolo"] is None
     assert cte["tomador"] is None
     assert cte["ctes_complementados"] == ["35261277888999000181570010000008901345678907"]
+
+
+def test_cobranca_autorizados_e_responsavel_tecnico(cte):
+    assert cte["codigo_uf"] == "35"
+    assert cte["cobranca"] == {
+        "fatura": {
+            "numero": "890",
+            "valor_original": Decimal("350.00"),
+            "desconto": Decimal("0"),
+            "valor_liquido": Decimal("350.00"),
+        },
+        "duplicatas": [
+            {"numero": "001", "vencimento": date(2027, 1, 5), "valor": Decimal("350.00")}
+        ],
+    }
+    assert cte["autorizados_xml"] == [{"cnpj": "44555666000181", "cpf": None}]
+    assert cte["responsavel_tecnico"]["cnpj"] == "99888777000100"
+    assert cte["cte_substituido"] is None
+    assert cte["impostos"]["valor_total_com_ibs_cbs"] is None
+
+
+def test_cte_substituto_e_valor_total_com_ibs_cbs(fixture_xml):
+    xml = fixture_xml("cte/cte_autorizado.xml").read_text(encoding="utf-8")
+    substituido = "35261277888999000181570010000008891345678901"
+    xml = xml.replace(
+        "</cobr>",
+        f"</cobr><infCteSub><chCte>{substituido}</chCte>"
+        "<indAlteraToma>1</indAlteraToma></infCteSub>",
+        1,
+    )
+    xml = xml.replace("</ICMS>", "</ICMS><vTotDFe>350.00</vTotDFe>", 1)
+    cte = extrair(xml)
+    assert cte["cte_substituido"] == {"chave": substituido, "altera_tomador": "1"}
+    assert cte["impostos"]["valor_total_com_ibs_cbs"] == Decimal("350.00")
+
+
+def test_cobranca_so_com_vencimento():
+    # Nos CT-e reais, a fatura costuma vir vazia e a duplicata só com o vencimento.
+    xml = """<CTe><infCte Id="CTe1" versao="4.00"><ide><mod>57</mod></ide>
+      <infCTeNorm><cobr><fat/><dup><dVenc>2027-01-05</dVenc></dup></cobr></infCTeNorm>
+    </infCte></CTe>"""
+    assert extrair(xml)["cobranca"] == {
+        "fatura": None,
+        "duplicatas": [{"numero": None, "vencimento": date(2027, 1, 5), "valor": None}],
+    }
 
 
 @pytest.mark.parametrize("fixture", ["cte/cte_autorizado.xml", "cte/cte_os_autorizado.xml"])
