@@ -395,3 +395,78 @@ def test_icms_desonerado_com_deducao(fixture_xml):
         "motivo_desoneracao": "9",
         "deduz_desoneracao": "1",
     }
+
+
+def test_ex_tipi_entrega_e_compra(nfe):
+    assert nfe["itens"][0]["ex_tipi"] == "01"
+    assert nfe["itens"][1]["ex_tipi"] is None
+    assert nfe["local_retirada"] is None
+    assert nfe["local_entrega"] == {
+        "cnpj": "44555666000181",
+        "cpf": None,
+        "nome": "COMPRADORA FICTICIA - DEPOSITO",
+        "inscricao_estadual": None,
+        "email": None,
+        "endereco": {
+            "logradouro": "RUA DO DEPOSITO FICTICIO",
+            "numero": "900",
+            "complemento": None,
+            "bairro": "DISTRITO INDUSTRIAL",
+            "codigo_municipio": "3304557",
+            "municipio": "RIO DE JANEIRO",
+            "uf": "RJ",
+            "cep": "20000000",
+            "codigo_pais": "1058",
+            "pais": "BRASIL",
+            "telefone": None,
+        },
+    }
+    assert nfe["compra"] == {"nota_empenho": None, "pedido": "PED-FICTICIO-77", "contrato": None}
+    assert nfe["totais"]["retencoes"] is None
+
+
+def test_retirada_e_retencoes(fixture_xml):
+    xml = fixture_xml("nfe/nfe_autorizada.xml").read_text(encoding="utf-8")
+    retirada = (
+        "<retirada><CPF>12345678909</CPF><xNome>PRODUTOR FICTICIO</xNome>"
+        "<xLgr>ESTRADA FICTICIA</xLgr><nro>KM 5</nro><xBairro>ZONA RURAL</xBairro>"
+        "<cMun>3550308</cMun><xMun>SAO PAULO</xMun><UF>SP</UF></retirada>"
+    )
+    ret_trib = (
+        "<retTrib><vRetPIS>6.50</vRetPIS><vRetCOFINS>30.00</vRetCOFINS>"
+        "<vRetCSLL>5.00</vRetCSLL><vBCIRRF>500.00</vBCIRRF><vIRRF>7.50</vIRRF>"
+        "</retTrib>"
+    )
+    xml = xml.replace("<entrega>", retirada + "<entrega>", 1)
+    xml = xml.replace("</total>", ret_trib + "</total>", 1)
+    nfe = extrair(xml)
+    assert nfe["local_retirada"]["cpf"] == "12345678909"
+    assert nfe["local_retirada"]["endereco"]["numero"] == "KM 5"
+    assert nfe["totais"]["retencoes"] == {
+        "pis": Decimal("6.50"),
+        "cofins": Decimal("30.00"),
+        "csll": Decimal("5.00"),
+        "base_calculo_irrf": Decimal("500.00"),
+        "irrf": Decimal("7.50"),
+        "base_calculo_previdencia": None,
+        "previdencia": None,
+    }
+
+
+def test_icms_efetivo(fixture_xml):
+    xml = fixture_xml("nfe/nfe_autorizada.xml").read_text(encoding="utf-8")
+    inicio = xml.index("<ICMS00>")
+    fim = xml.index("</ICMS00>") + len("</ICMS00>")
+    icms_sn500 = (
+        "<ICMSSN500><orig>0</orig><CSOSN>500</CSOSN><vBCSTRet>250.00</vBCSTRet>"
+        "<pST>18.0000</pST><vICMSSubstituto>10.00</vICMSSubstituto>"
+        "<vICMSSTRet>35.00</vICMSSTRet><pRedBCEfet>0.0000</pRedBCEfet>"
+        "<vBCEfet>250.00</vBCEfet><pICMSEfet>18.0000</pICMSEfet>"
+        "<vICMSEfet>45.00</vICMSEfet></ICMSSN500>"
+    )
+    icms = extrair(xml[:inicio] + icms_sn500 + xml[fim:])["itens"][0]["impostos"]["icms"]
+    assert icms["grupo"] == "ICMSSN500"
+    assert icms["reducao_base_calculo_efetiva"] == Decimal("0")
+    assert icms["base_calculo_efetiva"] == Decimal("250.00")
+    assert icms["aliquota_efetiva"] == Decimal("18")
+    assert icms["valor_efetivo"] == Decimal("45.00")

@@ -9,7 +9,13 @@ from typing import Any
 from extrator_xml_fiscal.conversores import data, data_hora, decimal, para_decimal
 from extrator_xml_fiscal.detector import TipoDocumento
 from extrator_xml_fiscal.extratores.base import Extrator, registrar
-from extrator_xml_fiscal.extratores.comum import ibs_cbs, imposto_com_grupo, opcional, participante
+from extrator_xml_fiscal.extratores.comum import (
+    ENDERECO,
+    ibs_cbs,
+    imposto_com_grupo,
+    opcional,
+    participante,
+)
 from extrator_xml_fiscal.utilitarios import grupo_por_prefixo, mapear, pegar
 
 # --- Identificação (ide) -----------------------------------------------------
@@ -86,6 +92,15 @@ DESTINATARIO = {
     "email": "email",
 }
 
+# Locais de retirada e de entrega: identificação e endereço no mesmo grupo.
+LOCAL = {
+    "cnpj": "CNPJ",
+    "cpf": "CPF",
+    "nome": "xNome",
+    "inscricao_estadual": "IE",
+    "email": "email",
+}
+
 # --- Itens -------------------------------------------------------------------
 
 PRODUTO = {
@@ -93,6 +108,7 @@ PRODUTO = {
     "ean": "cEAN",
     "descricao": "xProd",
     "ncm": "NCM",
+    "ex_tipi": "EXTIPI",
     "cest": "CEST",
     "cfop": "CFOP",
     "unidade": "uCom",
@@ -158,6 +174,10 @@ ICMS = {
     "valor_desonerado": decimal("vICMSDeson"),
     "motivo_desoneracao": "motDesICMS",
     "deduz_desoneracao": "indDeduzDeson",
+    "reducao_base_calculo_efetiva": decimal("pRedBCEfet"),
+    "base_calculo_efetiva": decimal("vBCEfet"),
+    "aliquota_efetiva": decimal("pICMSEfet"),
+    "valor_efetivo": decimal("vICMSEfet"),
     "aliquota_credito_sn": decimal("pCredSN"),
     "valor_credito_sn": decimal("vCredICMSSN"),
 }
@@ -221,6 +241,16 @@ TOTAIS_ICMS = {
     "outras_despesas": decimal("vOutro"),
     "valor_total": decimal("vNF"),
     "tributos_aproximados": decimal("vTotTrib"),
+}
+
+RETENCOES = {
+    "pis": decimal("vRetPIS"),
+    "cofins": decimal("vRetCOFINS"),
+    "csll": decimal("vRetCSLL"),
+    "base_calculo_irrf": decimal("vBCIRRF"),
+    "irrf": decimal("vIRRF"),
+    "base_calculo_previdencia": decimal("vBCRetPrev"),
+    "previdencia": decimal("vRetPrev"),
 }
 
 TOTAIS_IBS_CBS_ESFERA = {
@@ -300,6 +330,13 @@ def _ipi(dados: Any) -> dict | None:
         "grupo": nome,
         **mapear(grupo, IPI_GRUPO, omitir_ausentes=True),
     }
+
+
+def _local(dados: Any) -> dict | None:
+    """retirada ou entrega: o endereço vem no próprio grupo, sem subgrupo."""
+    if dados is None:
+        return None
+    return {**mapear(dados, LOCAL), "endereco": mapear(dados, ENDERECO)}
 
 
 def _observacoes(dados: Any, tag: str) -> list[dict]:
@@ -436,6 +473,8 @@ class ExtratorNFe(Extrator):
             ],
             "emitente": participante(pegar(inf, "emit"), EMITENTE, "enderEmit"),
             "destinatario": participante(pegar(inf, "dest"), DESTINATARIO, "enderDest"),
+            "local_retirada": _local(pegar(inf, "retirada")),
+            "local_entrega": _local(pegar(inf, "entrega")),
             # Pessoas autorizadas a baixar o XML na SEFAZ (ex.: o contador).
             "autorizados_xml": [
                 mapear(aut, {"cnpj": "CNPJ", "cpf": "CPF"})
@@ -447,12 +486,17 @@ class ExtratorNFe(Extrator):
                 "ibs_cbs": _totais_ibs_cbs(pegar(total, "IBSCBSTot")),
                 # Valor total da nota com IBS, CBS e Imposto Seletivo.
                 "valor_total_com_ibs_cbs": para_decimal(pegar(total, "vNFTot")),
+                "retencoes": opcional(pegar(total, "retTrib"), RETENCOES),
             },
             "transporte": _transporte(pegar(inf, "transp")),
             "cobranca": _cobranca(pegar(inf, "cobr")),
             "pagamentos": [_pagamento(p) for p in pegar(pag, "detPag", padrao=[])],
             "troco": para_decimal(pegar(pag, "vTroco")),
             "informacoes_adicionais": _informacoes_adicionais(pegar(inf, "infAdic")),
+            "compra": opcional(
+                pegar(inf, "compra"),
+                {"nota_empenho": "xNEmp", "pedido": "xPed", "contrato": "xCont"},
+            ),
             "responsavel_tecnico": opcional(pegar(inf, "infRespTec"), RESPONSAVEL_TECNICO),
             "qr_code": pegar(supl, "qrCode"),
             "url_consulta": pegar(supl, "urlChave"),

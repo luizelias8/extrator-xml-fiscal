@@ -63,6 +63,19 @@
         <IE>0010000000000</IE>
         <email>compras@cliente.example</email>
       </dest>
+      <entrega>
+        <CNPJ>44555666000181</CNPJ>
+        <xNome>COMPRADORA FICTICIA - DEPOSITO</xNome>
+        <xLgr>RUA DO DEPOSITO FICTICIO</xLgr>
+        <nro>900</nro>
+        <xBairro>DISTRITO INDUSTRIAL</xBairro>
+        <cMun>3304557</cMun>
+        <xMun>RIO DE JANEIRO</xMun>
+        <UF>RJ</UF>
+        <CEP>20000000</CEP>
+        <cPais>1058</cPais>
+        <xPais>BRASIL</xPais>
+      </entrega>
       <autXML>
         <CPF>12345678909</CPF>
       </autXML>
@@ -72,6 +85,7 @@
           <cEAN>SEM GTIN</cEAN>
           <xProd>PARAFUSO SEXTAVADO 10MM (CAIXA)</xProd>
           <NCM>73181500</NCM>
+          <EXTIPI>01</EXTIPI>
           <CFOP>6102</CFOP>
           <uCom>CX</uCom>
           <qCom>10.0000</qCom>
@@ -343,6 +357,9 @@
           <xTexto>OBSERVACAO FICTICIA AO FISCO</xTexto>
         </obsFisco>
       </infAdic>
+      <compra>
+        <xPed>PED-FICTICIO-77</xPed>
+      </compra>
       <infRespTec>
         <CNPJ>99888777000100</CNPJ>
         <xContato>SUPORTE DO EMISSOR FICTICIO</xContato>
