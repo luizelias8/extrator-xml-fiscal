@@ -40,6 +40,9 @@ IDE = {
     "tipo_emissao": "tpEmis",
     "ambiente": "tpAmb",
     "finalidade": "finNFe",
+    # Notas de débito e de crédito (Reforma Tributária).
+    "tipo_nota_debito": "tpNFDebito",
+    "tipo_nota_credito": "tpNFCredito",
     "consumidor_final": "indFinal",
     "presenca_comprador": "indPres",
     "indicador_intermediador": "indIntermed",
@@ -106,6 +109,9 @@ PRODUTO = {
     "ncm": "NCM",
     "ex_tipi": "EXTIPI",
     "cest": "CEST",
+    "indicador_escala_relevante": "indEscala",
+    "cnpj_fabricante": "CNPJFab",
+    "codigo_beneficio_fiscal": "cBenef",
     "cfop": "CFOP",
     "unidade": "uCom",
     "quantidade": decimal("qCom"),
@@ -210,12 +216,36 @@ ICMS = {
     "valor_efetivo": decimal("vICMSEfet"),
     "aliquota_credito_sn": decimal("pCredSN"),
     "valor_credito_sn": decimal("vCredICMSSN"),
+    # ICMS monofásico sobre combustíveis (ICMS02, 15, 53 e 61): próprio, sujeito
+    # a retenção, diferido e retido anteriormente.
+    "quantidade_base_monofasico": decimal("qBCMono"),
+    "aliquota_ad_rem": decimal("adRemICMS"),
+    "valor_monofasico": decimal("vICMSMono"),
+    "quantidade_base_monofasico_retencao": decimal("qBCMonoReten"),
+    "aliquota_ad_rem_retencao": decimal("adRemICMSReten"),
+    "valor_monofasico_retencao": decimal("vICMSMonoReten"),
+    "reducao_aliquota_ad_rem": decimal("pRedAdRem"),
+    "motivo_reducao_ad_rem": "motRedAdRem",
+    "valor_monofasico_operacao": decimal("vICMSMonoOp"),
+    "valor_monofasico_diferido": decimal("vICMSMonoDif"),
+    "quantidade_base_monofasico_retido": decimal("qBCMonoRet"),
+    "aliquota_ad_rem_retido": decimal("adRemICMSRet"),
+    "valor_monofasico_retido": decimal("vICMSMonoRet"),
 }
 
 IPI = {
     "enquadramento": "cEnq",
     "cnpj_produtor": "CNPJProd",
     "selo": "cSelo",
+    "quantidade_selo": decimal("qSelo"),
+}
+
+# Imposto de importação (II).
+II = {
+    "base_calculo": decimal("vBC"),
+    "despesas_aduaneiras": decimal("vDespAdu"),
+    "valor": decimal("vII"),
+    "iof": decimal("vIOF"),
 }
 
 IPI_GRUPO = {
@@ -435,6 +465,7 @@ def _item(det: dict) -> dict:
             "tributos_aproximados": para_decimal(pegar(imposto, "vTotTrib")),
             "icms": imposto_com_grupo(pegar(imposto, "ICMS"), "ICMS", ICMS),
             "ipi": _ipi(pegar(imposto, "IPI")),
+            "ii": opcional(pegar(imposto, "II"), II),
             "pis": imposto_com_grupo(pegar(imposto, "PIS"), "PIS", PIS),
             "cofins": imposto_com_grupo(pegar(imposto, "COFINS"), "COFINS", COFINS),
             "difal": opcional(pegar(imposto, "ICMSUFDest"), DIFAL),
@@ -480,6 +511,11 @@ def _totais_ibs_cbs(dados: Any) -> dict | None:
     }
 
 
+def _volume(vol: dict) -> dict:
+    lacres = [pegar(lacre, "nLacre") for lacre in pegar(vol, "lacres", padrao=[])]
+    return {**mapear(vol, VOLUME), "lacres": lacres}
+
+
 def _transporte(dados: Any) -> dict | None:
     if dados is None:
         return None
@@ -487,7 +523,7 @@ def _transporte(dados: Any) -> dict | None:
         "modalidade_frete": pegar(dados, "modFrete"),
         "transportadora": opcional(pegar(dados, "transporta"), TRANSPORTADORA),
         "veiculo": opcional(pegar(dados, "veicTransp"), VEICULO),
-        "volumes": [mapear(vol, VOLUME) for vol in pegar(dados, "vol", padrao=[])],
+        "volumes": [_volume(vol) for vol in pegar(dados, "vol", padrao=[])],
     }
 
 
@@ -510,6 +546,7 @@ class ExtratorNFe(Extrator):
         "obsCont",
         "obsFisco",
         "origComb",
+        "lacres",
     )
 
     def extrair(self, dados: dict[str, Any]) -> dict[str, Any]:

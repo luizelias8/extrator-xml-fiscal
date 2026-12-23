@@ -217,7 +217,7 @@ Todos os eventos têm o mesmo formato: `tipo_evento`, `descricao`, `chave`,
 ### Ainda não cobertos
 
 - **NFS-e de padrões municipais** (ABRASF e outros): use o modo bruto.
-- **NF-e:** importação e exportação.
+- **NF-e:** declaração de importação (`DI`) e exportação.
 - **IBS/CBS por item (NF-e e CT-e):** a redução de alíquota e a tributação
   regular são extraídas; diferimento e devolução de tributos por item, crédito
   presumido, monofásico e compras governamentais ainda não.

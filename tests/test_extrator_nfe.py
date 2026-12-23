@@ -137,6 +137,7 @@ def test_transporte_cobranca_e_pagamento(nfe):
             "numeracao": None,
             "peso_liquido": Decimal("115.000"),
             "peso_bruto": Decimal("120.000"),
+            "lacres": ["L0001", "L0002"],
         }
     ]
     assert nfe["cobranca"]["fatura"]["valor_liquido"] == Decimal("500.00")
@@ -283,6 +284,9 @@ def test_valor_total_do_item(nfe):
 def test_item_sem_fci_difal_e_devolucao(nfe):
     item = nfe["itens"][0]
     assert item["combustivel"] is None
+    assert item["indicador_escala_relevante"] is None
+    assert item["codigo_beneficio_fiscal"] is None
+    assert item["impostos"]["ii"] is None
     assert item["numero_fci"] is None
     assert item["impostos"]["difal"] is None
     assert item["devolucao"] is None
@@ -557,3 +561,56 @@ def test_item_com_combustivel(fixture_xml):
             {"indicador_importacao": "0", "codigo_uf_origem": "35", "percentual": Decimal("100")}
         ],
     }
+
+
+def test_item_com_escala_beneficio_selo_e_importacao(fixture_xml):
+    item = _primeiro_item_com(
+        fixture_xml,
+        {
+            "<CFOP>6102": (
+                "<indEscala>N</indEscala><CNPJFab>44555666000181</CNPJFab><cBenef>SP000000</cBenef>"
+            ),
+            "<IPINT>": "<qSelo>5</qSelo>",
+            "<PIS>": (
+                "<II><vBC>250.00</vBC><vDespAdu>10.00</vDespAdu>"
+                "<vII>25.00</vII><vIOF>1.00</vIOF></II>"
+            ),
+        },
+    )
+    assert item["indicador_escala_relevante"] == "N"
+    assert item["cnpj_fabricante"] == "44555666000181"
+    assert item["codigo_beneficio_fiscal"] == "SP000000"
+    assert item["impostos"]["ipi"]["quantidade_selo"] == Decimal("5")
+    assert item["impostos"]["ii"] == {
+        "base_calculo": Decimal("250.00"),
+        "despesas_aduaneiras": Decimal("10.00"),
+        "valor": Decimal("25.00"),
+        "iof": Decimal("1.00"),
+    }
+
+
+def test_icms_monofasico_do_item(fixture_xml):
+    xml = fixture_xml("nfe/nfe_autorizada.xml").read_text(encoding="utf-8")
+    inicio = xml.index("<ICMS00>")
+    fim = xml.index("</ICMS00>") + len("</ICMS00>")
+    icms61 = (
+        "<ICMS61><orig>0</orig><CST>61</CST><qBCMonoRet>100.0000</qBCMonoRet>"
+        "<adRemICMSRet>1.1200</adRemICMSRet><vICMSMonoRet>112.00</vICMSMonoRet></ICMS61>"
+    )
+    icms = extrair(xml[:inicio] + icms61 + xml[fim:])["itens"][0]["impostos"]["icms"]
+    assert icms == {
+        "grupo": "ICMS61",
+        "origem": "0",
+        "cst": "61",
+        "quantidade_base_monofasico_retido": Decimal("100"),
+        "aliquota_ad_rem_retido": Decimal("1.12"),
+        "valor_monofasico_retido": Decimal("112.00"),
+    }
+
+
+def test_tipo_nota_debito(nfe, fixture_xml):
+    assert nfe["tipo_nota_debito"] is None
+    assert nfe["tipo_nota_credito"] is None
+    xml = fixture_xml("nfe/nfe_autorizada.xml").read_text(encoding="utf-8")
+    xml = xml.replace("<indFinal>", "<tpNFDebito>01</tpNFDebito><indFinal>", 1)
+    assert extrair(xml)["tipo_nota_debito"] == "01"

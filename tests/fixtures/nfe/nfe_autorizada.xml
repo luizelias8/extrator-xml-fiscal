@@ -318,6 +318,12 @@
           <esp>CAIXA</esp>
           <pesoL>115.000</pesoL>
           <pesoB>120.000</pesoB>
+          <lacres>
+            <nLacre>L0001</nLacre>
+          </lacres>
+          <lacres>
+            <nLacre>L0002</nLacre>
+          </lacres>
         </vol>
       </transp>
       <cobr>
