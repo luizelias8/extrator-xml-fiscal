@@ -152,6 +152,8 @@ def test_transporte_cobranca_e_pagamento(nfe):
             "descricao": None,
             "valor": Decimal("500.00"),
             "data": None,
+            "cnpj_pagamento": None,
+            "uf_pagamento": None,
             "cartao": None,
         }
     ]
@@ -288,6 +290,8 @@ def test_item_sem_fci_difal_e_devolucao(nfe):
     assert item["codigo_beneficio_fiscal"] is None
     assert item["impostos"]["ii"] is None
     assert item["impostos"]["imposto_seletivo"] is None
+    assert item["documento_referenciado"] is None
+    assert item["codigo_barras"] is None
     assert item["numero_fci"] is None
     assert item["impostos"]["difal"] is None
     assert item["devolucao"] is None
@@ -344,6 +348,8 @@ def test_dados_gerais_novos(nfe):
         "contato": "SUPORTE DO EMISSOR FICTICIO",
         "email": "suporte@emissor.example",
         "telefone": "1140000000",
+        "id_csrt": None,
+        "hash_csrt": None,
     }
 
 
@@ -639,3 +645,64 @@ def test_imposto_seletivo(nfe, fixture_xml):
     }
     assert nota["itens"][1]["impostos"]["imposto_seletivo"] is None
     assert nota["totais"]["imposto_seletivo"] == Decimal("25.00")
+
+
+def test_item_com_codigo_barras_st_destino_e_documento_referenciado(fixture_xml):
+    item = _primeiro_item_com(
+        fixture_xml,
+        {
+            "<NCM>73181500": "<cBarra>COD-BARRAS-01</cBarra>",
+            "<uTrib>CX": "<cBarraTrib>COD-BARRAS-TRIB-01</cBarraTrib>",
+            "</ICMS00>": "<vBCSTDest>100.00</vBCSTDest><vICMSSTDest>18.00</vICMSSTDest>",
+            "<vItem>": (
+                "<DFeReferenciado>"
+                "<chaveAcesso>35261211222333000181550010000012341123456784</chaveAcesso>"
+                "<nItem>1</nItem></DFeReferenciado>"
+            ),
+        },
+    )
+    assert item["codigo_barras"] == "COD-BARRAS-01"
+    assert item["codigo_barras_tributavel"] == "COD-BARRAS-TRIB-01"
+    assert item["impostos"]["icms"]["base_calculo_st_destino"] == Decimal("100.00")
+    assert item["impostos"]["icms"]["valor_st_destino"] == Decimal("18.00")
+    assert item["documento_referenciado"] == {
+        "chave": "35261211222333000181550010000012341123456784",
+        "item": "1",
+    }
+
+
+def test_contingencia_pagamento_e_csrt(nfe, fixture_xml):
+    assert nfe["data_contingencia"] is None
+    assert nfe["justificativa_contingencia"] is None
+    xml = fixture_xml("nfe/nfe_autorizada.xml").read_text(encoding="utf-8")
+    trocas = {
+        "</ide>": (
+            "<dhCont>2026-12-01T09:00:00-03:00</dhCont>"
+            "<xJust>SEFAZ FORA DO AR NO MOMENTO DA EMISSAO</xJust>"
+        ),
+        "</detPag>": (
+            "<CNPJPag>11222333000181</CNPJPag><UFPag>SP</UFPag>"
+            "<card><tpIntegra>1</tpIntegra><CNPJ>77888999000181</CNPJ><tBand>01</tBand>"
+            "<cAut>123456</cAut><CNPJReceb>11222333000181</CNPJReceb>"
+            "<idTermPag>TERM01</idTermPag></card>"
+        ),
+        "</infRespTec>": "<idCSRT>01</idCSRT><hashCSRT>RklDVElDSU8tSEFTSA==</hashCSRT>",
+    }
+    for antes, novo in trocas.items():
+        xml = xml.replace(antes, novo + antes, 1)
+    nota = extrair(xml)
+    assert nota["data_contingencia"] == datetime(2026, 12, 1, 9, 0, tzinfo=BRASILIA)
+    assert nota["justificativa_contingencia"] == "SEFAZ FORA DO AR NO MOMENTO DA EMISSAO"
+    pagamento = nota["pagamentos"][0]
+    assert pagamento["cnpj_pagamento"] == "11222333000181"
+    assert pagamento["uf_pagamento"] == "SP"
+    assert pagamento["cartao"] == {
+        "tipo_integracao": "1",
+        "cnpj_credenciadora": "77888999000181",
+        "bandeira": "01",
+        "autorizacao": "123456",
+        "cnpj_recebedor": "11222333000181",
+        "terminal_pagamento": "TERM01",
+    }
+    assert nota["responsavel_tecnico"]["id_csrt"] == "01"
+    assert nota["responsavel_tecnico"]["hash_csrt"] == "RklDVElDSU8tSEFTSA=="

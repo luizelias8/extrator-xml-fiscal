@@ -48,6 +48,8 @@ IDE = {
     "indicador_intermediador": "indIntermed",
     "processo_emissao": "procEmi",
     "versao_processo": "verProc",
+    "data_contingencia": data_hora("dhCont"),
+    "justificativa_contingencia": "xJust",
 }
 
 # Documentos referenciados (ide/NFref). refNFe, refNFeSig e refCTe trazem só a
@@ -105,6 +107,7 @@ LOCAL = {
 PRODUTO = {
     "codigo": "cProd",
     "ean": "cEAN",
+    "codigo_barras": "cBarra",
     "descricao": "xProd",
     "ncm": "NCM",
     "ex_tipi": "EXTIPI",
@@ -118,6 +121,7 @@ PRODUTO = {
     "valor_unitario": decimal("vUnCom"),
     "valor_total": decimal("vProd"),
     "ean_tributavel": "cEANTrib",
+    "codigo_barras_tributavel": "cBarraTrib",
     "unidade_tributavel": "uTrib",
     "quantidade_tributavel": decimal("qTrib"),
     "valor_unitario_tributavel": decimal("vUnTrib"),
@@ -204,6 +208,12 @@ ICMS = {
     "aliquota_consumidor_final": decimal("pST"),
     "valor_icms_substituto": decimal("vICMSSubstituto"),
     "valor_st_retido": decimal("vICMSSTRet"),
+    # ICMSST: ICMS-ST devido à UF de destino, no repasse do ST retido.
+    "base_calculo_st_destino": decimal("vBCSTDest"),
+    "valor_st_destino": decimal("vICMSSTDest"),
+    # ICMSPart: partilha entre a UF de origem e a UF do ST.
+    "percentual_base_operacao_propria": decimal("pBCOp"),
+    "uf_st": "UFST",
     "valor_operacao": decimal("vICMSOp"),
     "percentual_diferimento": decimal("pDif"),
     "valor_diferido": decimal("vICMSDif"),
@@ -239,6 +249,8 @@ IPI = {
     "selo": "cSelo",
     "quantidade_selo": decimal("qSelo"),
 }
+
+DFE_REFERENCIADO = {"chave": "chaveAcesso", "item": "nItem"}
 
 # Imposto Seletivo (IS), da Reforma Tributária. A alíquota é ad valorem (pIS)
 # ou específica por unidade (pISEspec, com uTrib e qTrib).
@@ -381,6 +393,8 @@ PAGAMENTO = {
     "descricao": "xPag",
     "valor": decimal("vPag"),
     "data": data("dPag"),
+    "cnpj_pagamento": "CNPJPag",
+    "uf_pagamento": "UFPag",
 }
 
 CARTAO = {
@@ -388,6 +402,8 @@ CARTAO = {
     "cnpj_credenciadora": "CNPJ",
     "bandeira": "tBand",
     "autorizacao": "cAut",
+    "cnpj_recebedor": "CNPJReceb",
+    "terminal_pagamento": "idTermPag",
 }
 
 PROTOCOLO = {
@@ -486,6 +502,8 @@ def _item(det: dict) -> dict:
             "ibs_cbs": ibs_cbs(pegar(imposto, "IBSCBS")),
         },
         "devolucao": _devolucao(pegar(det, "impostoDevol")),
+        # Documento fiscal eletrônico referenciado no item (Reforma Tributária).
+        "documento_referenciado": opcional(pegar(det, "DFeReferenciado"), DFE_REFERENCIADO),
         # Valor total do item, com tributos e descontos (Reforma Tributária).
         "valor_total_item": para_decimal(pegar(det, "vItem")),
     }

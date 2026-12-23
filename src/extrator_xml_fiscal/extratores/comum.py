@@ -25,6 +25,8 @@ RESPONSAVEL_TECNICO = {
     "contato": "xContato",
     "email": "email",
     "telefone": "fone",
+    "id_csrt": "idCSRT",
+    "hash_csrt": "hashCSRT",
 }
 
 FATURA = {
