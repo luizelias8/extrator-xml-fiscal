@@ -63,7 +63,9 @@ def test_tipo_documento_serializa_como_texto():
     [
         ({"enviNFe": {}}, "raiz <enviNFe>"),
         ({"nfeProc": {"NFe": {"infNFe": {"ide": {"mod": "99"}}}}}, "Modelo de NF-e"),
-        ({"NFe": None}, "Modelo de NF-e"),
+        ({"NFe": None}, "sem infNFe"),
+        ({"NFe": {"ChaveNFe": {}, "NumeroNFe": "1"}}, "não é uma NF-e"),
+        ({"nfeProc": {"protNFe": {}}}, "raiz <nfeProc> sem infNFe"),
         ({"evento": {"infEvento": {}}}, "chNFe"),
         ({}, "única raiz"),
         ({"a": 1, "b": 2}, "única raiz"),

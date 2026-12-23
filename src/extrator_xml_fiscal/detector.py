@@ -59,6 +59,12 @@ _TIPO_POR_MODELO_NFE: dict[str, TipoDocumento] = {
 
 def _detectar_nfe(raiz: str, conteudo: Any) -> TipoDocumento:
     nfe = pegar(conteudo, "NFe") if raiz == "nfeProc" else conteudo
+    if pegar(nfe, "infNFe") is None:
+        # A NFS-e da Prefeitura de São Paulo, por exemplo, também usa a raiz <NFe>.
+        raise TipoNaoSuportadoError(
+            f"XML com raiz <{raiz}> sem infNFe: não é uma NF-e. Pode ser uma NFS-e"
+            " municipal, como a de São Paulo, que usa o mesmo nome de raiz."
+        )
     modelo = pegar(nfe, "infNFe", "ide", "mod")
     try:
         return _TIPO_POR_MODELO_NFE[modelo]
