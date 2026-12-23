@@ -282,6 +282,7 @@ def test_valor_total_do_item(nfe):
 
 def test_item_sem_fci_difal_e_devolucao(nfe):
     item = nfe["itens"][0]
+    assert item["combustivel"] is None
     assert item["numero_fci"] is None
     assert item["impostos"]["difal"] is None
     assert item["devolucao"] is None
@@ -508,4 +509,51 @@ def test_totais_monofasico_e_estorno(nfe, fixture_xml):
     assert totais["ibs_cbs"]["estorno_credito"] == {
         "ibs": Decimal("0.20"),
         "cbs": Decimal("1.80"),
+    }
+
+
+def test_item_com_combustivel(fixture_xml):
+    item = _primeiro_item_com(
+        fixture_xml,
+        {
+            "</prod>": (
+                "<comb><cProdANP>820101034</cProdANP>"
+                "<descANP>OLEO DIESEL B S10 - COMUM</descANP>"
+                "<qTemp>10.0000</qTemp><UFCons>SP</UFCons>"
+                "<CIDE><qBCProd>10.0000</qBCProd><vAliqProd>0.0000</vAliqProd>"
+                "<vCIDE>0.00</vCIDE></CIDE>"
+                "<encerrante><nBico>3</nBico><nBomba>1</nBomba><nTanque>2</nTanque>"
+                "<vEncIni>1000.000</vEncIni><vEncFin>1010.000</vEncFin></encerrante>"
+                "<pBio>15.0000</pBio>"
+                "<origComb><indImport>0</indImport><cUFOrig>35</cUFOrig>"
+                "<pOrig>100.0000</pOrig></origComb></comb>"
+            ),
+        },
+    )
+    assert item["combustivel"] == {
+        "codigo_anp": "820101034",
+        "descricao_anp": "OLEO DIESEL B S10 - COMUM",
+        "percentual_glp": None,
+        "percentual_gas_natural_nacional": None,
+        "percentual_gas_natural_importado": None,
+        "valor_partida": None,
+        "codif": None,
+        "quantidade_temperatura_ambiente": Decimal("10"),
+        "uf_consumo": "SP",
+        "percentual_biodiesel": Decimal("15"),
+        "cide": {
+            "base_calculo_quantidade": Decimal("10"),
+            "aliquota": Decimal("0"),
+            "valor": Decimal("0"),
+        },
+        "encerrante": {
+            "bico": "3",
+            "bomba": "1",
+            "tanque": "2",
+            "valor_inicial": Decimal("1000"),
+            "valor_final": Decimal("1010"),
+        },
+        "origens": [
+            {"indicador_importacao": "0", "codigo_uf_origem": "35", "percentual": Decimal("100")}
+        ],
     }

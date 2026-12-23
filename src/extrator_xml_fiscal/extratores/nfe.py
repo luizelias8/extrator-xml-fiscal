@@ -125,6 +125,40 @@ PRODUTO = {
     "numero_fci": "nFCI",
 }
 
+# Combustíveis (prod/comb): produto ANP, CIDE, encerrante e origem.
+COMBUSTIVEL = {
+    "codigo_anp": "cProdANP",
+    "descricao_anp": "descANP",
+    "percentual_glp": decimal("pGLP"),
+    "percentual_gas_natural_nacional": decimal("pGNn"),
+    "percentual_gas_natural_importado": decimal("pGNi"),
+    "valor_partida": decimal("vPart"),
+    "codif": "CODIF",
+    "quantidade_temperatura_ambiente": decimal("qTemp"),
+    "uf_consumo": "UFCons",
+    "percentual_biodiesel": decimal("pBio"),
+}
+
+CIDE = {
+    "base_calculo_quantidade": decimal("qBCProd"),
+    "aliquota": decimal("vAliqProd"),
+    "valor": decimal("vCIDE"),
+}
+
+ENCERRANTE = {
+    "bico": "nBico",
+    "bomba": "nBomba",
+    "tanque": "nTanque",
+    "valor_inicial": decimal("vEncIni"),
+    "valor_final": decimal("vEncFin"),
+}
+
+ORIGEM_COMBUSTIVEL = {
+    "indicador_importacao": "indImport",
+    "codigo_uf_origem": "cUFOrig",
+    "percentual": decimal("pOrig"),
+}
+
 # Partilha do ICMS com a UF de destino (DIFAL), na venda interestadual a
 # consumidor final não contribuinte.
 DIFAL = {
@@ -378,11 +412,24 @@ def _devolucao(dados: Any) -> dict | None:
     }
 
 
+def _combustivel(dados: Any) -> dict | None:
+    if dados is None:
+        return None
+    return {
+        **mapear(dados, COMBUSTIVEL),
+        "cide": opcional(pegar(dados, "CIDE"), CIDE),
+        "encerrante": opcional(pegar(dados, "encerrante"), ENCERRANTE),
+        "origens": [mapear(o, ORIGEM_COMBUSTIVEL) for o in pegar(dados, "origComb", padrao=[])],
+    }
+
+
 def _item(det: dict) -> dict:
     imposto = pegar(det, "imposto")
+    prod = pegar(det, "prod")
     return {
         "numero": pegar(det, "@nItem"),
-        **mapear(pegar(det, "prod"), PRODUTO),
+        **mapear(prod, PRODUTO),
+        "combustivel": _combustivel(pegar(prod, "comb")),
         "informacoes_adicionais": pegar(det, "infAdProd"),
         "impostos": {
             "tributos_aproximados": para_decimal(pegar(imposto, "vTotTrib")),
@@ -453,7 +500,17 @@ class ExtratorNFe(Extrator):
     """Extrai NF-e e NFC-e, com ou sem o envelope `nfeProc` (protocolo)."""
 
     tipos = (TipoDocumento.NFE, TipoDocumento.NFCE)
-    force_list = ("det", "vol", "dup", "detPag", "NFref", "autXML", "obsCont", "obsFisco")
+    force_list = (
+        "det",
+        "vol",
+        "dup",
+        "detPag",
+        "NFref",
+        "autXML",
+        "obsCont",
+        "obsFisco",
+        "origComb",
+    )
 
     def extrair(self, dados: dict[str, Any]) -> dict[str, Any]:
         proc = pegar(dados, "nfeProc")
