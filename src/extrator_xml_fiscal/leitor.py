@@ -4,6 +4,7 @@ Este é o único módulo do pacote que conhece o xmltodict: o restante trabalha
 apenas com o dicionário devolvido por `ler_xml`.
 """
 
+import re
 from collections.abc import Iterable
 from os import PathLike
 from pathlib import Path
@@ -17,6 +18,7 @@ from extrator_xml_fiscal.erros import XMLInvalidoError
 type FonteXML = str | bytes | PathLike[str]
 
 _BOM_UTF8 = b"\xef\xbb\xbf"
+_ENCODING_DECLARADO = re.compile(rb"""^<\?xml[^>]*?encoding\s*=\s*["']([^"']+)["']""")
 
 
 class _SemNamespace(dict):
@@ -70,6 +72,30 @@ def _limpar_inicio(conteudo: bytes) -> bytes:
     return conteudo
 
 
+def _corrigir_codificacao(conteudo: bytes) -> bytes:
+    """Recodifica para UTF-8 o XML que diz ser UTF-8 mas foi salvo em Windows-1252.
+
+    Acontece quando outro programa regrava o arquivo: a declaração continua
+    dizendo UTF-8 (ou não diz nada, e o padrão é UTF-8), mas os acentos ficam
+    em Windows-1252/Latin-1, e o expat rejeita o XML ("invalid token"). Só
+    entra em ação quando os bytes não são UTF-8 válido; XMLs com outra
+    codificação declarada (ex.: ISO-8859-1) são lidos normalmente pelo expat.
+    """
+    declarado = _ENCODING_DECLARADO.match(conteudo)
+    if declarado and declarado.group(1).lower() not in (b"utf-8", b"utf8"):
+        return conteudo
+    try:
+        conteudo.decode("utf-8")
+    except UnicodeDecodeError:
+        try:
+            texto = conteudo.decode("cp1252")
+        except UnicodeDecodeError:
+            # Bytes que o Windows-1252 não define: Latin-1 aceita qualquer byte.
+            texto = conteudo.decode("latin-1")
+        return texto.encode("utf-8")
+    return conteudo
+
+
 def ler_xml(fonte: FonteXML, force_list: Iterable[str] = ()) -> dict[str, Any]:
     """Lê um XML e devolve seu conteúdo como dicionário, sem namespaces.
 
@@ -83,10 +109,13 @@ def ler_xml(fonte: FonteXML, force_list: Iterable[str] = ()) -> dict[str, Any]:
         Dicionário no formato do xmltodict: atributos com prefixo `@` e texto
         de tags com atributos em `#text`.
 
+    Um XML que declara UTF-8 mas foi salvo em Windows-1252 (comum quando outro
+    programa regrava o arquivo) é recodificado antes da leitura.
+
     Raises:
         XMLInvalidoError: se o arquivo não puder ser lido ou o XML for inválido.
     """
-    conteudo = _limpar_inicio(obter_bytes(fonte))
+    conteudo = _corrigir_codificacao(_limpar_inicio(obter_bytes(fonte)))
     if not conteudo:
         raise XMLInvalidoError("O conteúdo do XML está vazio.")
 

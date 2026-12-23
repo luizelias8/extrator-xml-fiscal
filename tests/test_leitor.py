@@ -52,6 +52,25 @@ def test_respeita_encoding_declarado():
     assert ler_xml(xml.encode("latin-1")) == {"a": "Ação"}
 
 
+@pytest.mark.parametrize(
+    "declaracao",
+    ['<?xml version="1.0" encoding="UTF-8"?>', "<?xml version='1.0' encoding='utf-8'?>", ""],
+)
+def test_le_xml_utf8_salvo_em_windows_1252(declaracao):
+    xml = f"{declaracao}<a><b>São Paulo – “Ação”</b></a>"
+    assert ler_xml(xml.encode("cp1252")) == {"a": {"b": "São Paulo – “Ação”"}}
+
+
+def test_byte_indefinido_no_windows_1252_usa_latin_1():
+    # 0x81 não existe no Windows-1252; o Latin-1 aceita qualquer byte.
+    assert ler_xml(b"<a>Pre\xe7o \x81</a>") == {"a": "Preço \x81"}
+
+
+def test_utf8_valido_nao_e_recodificado():
+    xml = '<?xml version="1.0" encoding="UTF-8"?><a>Ação ✓</a>'
+    assert ler_xml(xml.encode("utf-8")) == {"a": "Ação ✓"}
+
+
 def test_force_list_transforma_tag_unica_em_lista():
     sem = ler_xml(XML_NFE)["nfeProc"]["NFe"]["infNFe"]["det"]
     com = ler_xml(XML_NFE, force_list=["det"])["nfeProc"]["NFe"]["infNFe"]["det"]
