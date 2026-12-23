@@ -97,8 +97,8 @@ O código da série 1.x continua disponível na branch
 `v1.8.0`.
 
 Alguns grupos que a 1.x extraía da NF-e ainda não têm equivalente normalizado
-na 2.0 (veículo, medicamento e exportação por item). Até lá, eles estão
-disponíveis pelo [modo bruto](#modo-bruto).
+na 2.0 (veículo e medicamento). Até lá, eles estão disponíveis pelo
+[modo bruto](#modo-bruto).
 
 ## Uso em Python
 
@@ -217,7 +217,8 @@ Todos os eventos têm o mesmo formato: `tipo_evento`, `descricao`, `chave`,
 ### Ainda não cobertos
 
 - **NFS-e de padrões municipais** (ABRASF e outros): use o modo bruto.
-- **NF-e:** declaração de importação (`DI`) e exportação.
+- **NF-e:** veículos novos (`veicProd`), medicamentos (`med`) e armamentos
+  (`arma`) no item: use o modo bruto.
 - **IBS/CBS por item (NF-e e CT-e):** a redução de alíquota e a tributação
   regular são extraídas; diferimento e devolução de tributos por item, crédito
   presumido, monofásico e compras governamentais ainda não.
@@ -260,6 +261,8 @@ Exemplo resumido de um item de NFC-e:
   "quantidade": "3.0000",
   "valor_unitario": "4.5000000000",
   "valor_total": "13.50",
+  "declaracoes_importacao": [],
+  "exportacoes": [],
   "rastreabilidade": [],
   "combustivel": null,
   "impostos": {

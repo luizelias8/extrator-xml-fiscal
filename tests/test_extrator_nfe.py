@@ -287,6 +287,8 @@ def test_item_sem_fci_difal_e_devolucao(nfe):
     item = nfe["itens"][0]
     assert item["combustivel"] is None
     assert item["rastreabilidade"] == []
+    assert item["declaracoes_importacao"] == []
+    assert item["exportacoes"] == []
     assert item["indicador_escala_relevante"] is None
     assert item["codigo_beneficio_fiscal"] is None
     assert item["impostos"]["ii"] is None
@@ -737,3 +739,90 @@ def test_item_com_rastreabilidade(fixture_xml):
             "codigo_agregacao": "7891234",
         },
     ]
+
+
+def test_item_com_declaracao_importacao(fixture_xml):
+    item = _primeiro_item_com(
+        fixture_xml,
+        {
+            "<indTot>": (
+                "<DI><nDI>2612345678</nDI><dDI>2026-11-20</dDI>"
+                "<xLocDesemb>SANTOS</xLocDesemb><UFDesemb>SP</UFDesemb>"
+                "<dDesemb>2026-11-25</dDesemb><tpViaTransp>1</tpViaTransp>"
+                "<vAFRMM>12.50</vAFRMM><tpIntermedio>1</tpIntermedio>"
+                "<cExportador>EXP001</cExportador>"
+                "<adi><nAdicao>1</nAdicao><nSeqAdic>1</nSeqAdic>"
+                "<cFabricante>FAB001</cFabricante></adi>"
+                "<adi><nAdicao>1</nAdicao><nSeqAdic>2</nSeqAdic>"
+                "<cFabricante>FAB002</cFabricante><vDescDI>5.00</vDescDI></adi></DI>"
+            ),
+        },
+    )
+    assert item["declaracoes_importacao"] == [
+        {
+            "numero": "2612345678",
+            "data_registro": date(2026, 11, 20),
+            "local_desembaraco": "SANTOS",
+            "uf_desembaraco": "SP",
+            "data_desembaraco": date(2026, 11, 25),
+            "via_transporte": "1",
+            "valor_afrmm": Decimal("12.50"),
+            "forma_intermediacao": "1",
+            "cnpj_adquirente": None,
+            "cpf_adquirente": None,
+            "uf_adquirente": None,
+            "codigo_exportador": "EXP001",
+            "adicoes": [
+                {
+                    "numero": "1",
+                    "sequencia": "1",
+                    "codigo_fabricante": "FAB001",
+                    "desconto": None,
+                    "numero_drawback": None,
+                },
+                {
+                    "numero": "1",
+                    "sequencia": "2",
+                    "codigo_fabricante": "FAB002",
+                    "desconto": Decimal("5.00"),
+                    "numero_drawback": None,
+                },
+            ],
+        }
+    ]
+
+
+def test_exportacao(nfe, fixture_xml):
+    assert nfe["exportacao"] is None
+    xml = fixture_xml("nfe/nfe_autorizada.xml").read_text(encoding="utf-8")
+    xml = xml.replace(
+        "<indTot>",
+        "<detExport><nDraw>20260000001</nDraw></detExport>"
+        "<detExport><exportInd><nRE>260000000001</nRE>"
+        "<chNFe>35261244555666000181550010000000011000000014</chNFe>"
+        "<qExport>10.0000</qExport></exportInd></detExport><indTot>",
+        1,
+    )
+    xml = xml.replace(
+        "<compra>",
+        "<exporta><UFSaidaPais>SP</UFSaidaPais><xLocExporta>PORTO DE SANTOS</xLocExporta>"
+        "</exporta><compra>",
+        1,
+    )
+    nota = extrair(xml)
+    assert nota["itens"][0]["exportacoes"] == [
+        {"numero_drawback": "20260000001", "exportacao_indireta": None},
+        {
+            "numero_drawback": None,
+            "exportacao_indireta": {
+                "registro_exportacao": "260000000001",
+                "chave": "35261244555666000181550010000000011000000014",
+                "quantidade": Decimal("10"),
+            },
+        },
+    ]
+    assert nota["exportacao"] == {
+        "uf_saida": "SP",
+        "local_exportacao": "PORTO DE SANTOS",
+        "local_despacho": None,
+    }

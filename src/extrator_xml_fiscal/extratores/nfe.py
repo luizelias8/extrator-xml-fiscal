@@ -135,6 +135,43 @@ PRODUTO = {
     "numero_fci": "nFCI",
 }
 
+# Declaração de importação (prod/DI) e suas adições.
+DECLARACAO_IMPORTACAO = {
+    "numero": "nDI",
+    "data_registro": data("dDI"),
+    "local_desembaraco": "xLocDesemb",
+    "uf_desembaraco": "UFDesemb",
+    "data_desembaraco": data("dDesemb"),
+    "via_transporte": "tpViaTransp",
+    "valor_afrmm": decimal("vAFRMM"),
+    "forma_intermediacao": "tpIntermedio",
+    "cnpj_adquirente": "CNPJ",
+    "cpf_adquirente": "CPF",
+    "uf_adquirente": "UFTerceiro",
+    "codigo_exportador": "cExportador",
+}
+
+ADICAO = {
+    "numero": "nAdicao",
+    "sequencia": "nSeqAdic",
+    "codigo_fabricante": "cFabricante",
+    "desconto": decimal("vDescDI"),
+    "numero_drawback": "nDraw",
+}
+
+# Exportação: por item (prod/detExport) e da nota (exporta).
+EXPORTACAO_INDIRETA = {
+    "registro_exportacao": "nRE",
+    "chave": "chNFe",
+    "quantidade": decimal("qExport"),
+}
+
+EXPORTACAO = {
+    "uf_saida": "UFSaidaPais",
+    "local_exportacao": "xLocExporta",
+    "local_despacho": "xLocDespacho",
+}
+
 # Rastreabilidade (prod/rastro): um registro por lote do produto.
 RASTRO = {
     "lote": "nLote",
@@ -491,12 +528,28 @@ def _combustivel(dados: Any) -> dict | None:
     }
 
 
+def _declaracao_importacao(di: dict) -> dict:
+    adicoes = [mapear(a, ADICAO) for a in pegar(di, "adi", padrao=[])]
+    return {**mapear(di, DECLARACAO_IMPORTACAO), "adicoes": adicoes}
+
+
+def _exportacao_item(det_export: dict) -> dict:
+    return {
+        "numero_drawback": pegar(det_export, "nDraw"),
+        "exportacao_indireta": opcional(pegar(det_export, "exportInd"), EXPORTACAO_INDIRETA),
+    }
+
+
 def _item(det: dict) -> dict:
     imposto = pegar(det, "imposto")
     prod = pegar(det, "prod")
     return {
         "numero": pegar(det, "@nItem"),
         **mapear(prod, PRODUTO),
+        "declaracoes_importacao": [
+            _declaracao_importacao(di) for di in pegar(prod, "DI", padrao=[])
+        ],
+        "exportacoes": [_exportacao_item(e) for e in pegar(prod, "detExport", padrao=[])],
         "rastreabilidade": [mapear(r, RASTRO) for r in pegar(prod, "rastro", padrao=[])],
         "combustivel": _combustivel(pegar(prod, "comb")),
         "informacoes_adicionais": pegar(det, "infAdProd"),
@@ -590,6 +643,9 @@ class ExtratorNFe(Extrator):
         "origComb",
         "lacres",
         "rastro",
+        "DI",
+        "adi",
+        "detExport",
     )
 
     def extrair(self, dados: dict[str, Any]) -> dict[str, Any]:
@@ -627,6 +683,7 @@ class ExtratorNFe(Extrator):
             "pagamentos": [_pagamento(p) for p in pegar(pag, "detPag", padrao=[])],
             "troco": para_decimal(pegar(pag, "vTroco")),
             "informacoes_adicionais": _informacoes_adicionais(pegar(inf, "infAdic")),
+            "exportacao": opcional(pegar(inf, "exporta"), EXPORTACAO),
             "compra": opcional(
                 pegar(inf, "compra"),
                 {"nota_empenho": "xNEmp", "pedido": "xPed", "contrato": "xCont"},
