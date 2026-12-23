@@ -271,9 +271,11 @@ Exemplo resumido de um item de NFC-e:
       "valor": "2.43"
     },
     "ipi": null,
+    "ii": null,
     "pis": { "grupo": "PISAliq", "cst": "01", "base_calculo": "13.50", "aliquota": "1.6500", "valor": "0.22" },
     "cofins": { "grupo": "COFINSAliq", "cst": "01", "base_calculo": "13.50", "aliquota": "7.6000", "valor": "1.03" },
     "difal": null,
+    "imposto_seletivo": null,
     "ibs_cbs": null
   },
   "devolucao": null,

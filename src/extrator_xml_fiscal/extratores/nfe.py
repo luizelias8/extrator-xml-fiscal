@@ -240,6 +240,19 @@ IPI = {
     "quantidade_selo": decimal("qSelo"),
 }
 
+# Imposto Seletivo (IS), da Reforma Tributária. A alíquota é ad valorem (pIS)
+# ou específica por unidade (pISEspec, com uTrib e qTrib).
+IMPOSTO_SELETIVO = {
+    "cst": "CSTIS",
+    "classificacao_tributaria": "cClassTribIS",
+    "base_calculo": decimal("vBCIS"),
+    "aliquota": decimal("pIS"),
+    "aliquota_especifica": decimal("pISEspec"),
+    "unidade_tributavel": "uTrib",
+    "quantidade_tributavel": decimal("qTrib"),
+    "valor": decimal("vIS"),
+}
+
 # Imposto de importação (II).
 II = {
     "base_calculo": decimal("vBC"),
@@ -469,6 +482,7 @@ def _item(det: dict) -> dict:
             "pis": imposto_com_grupo(pegar(imposto, "PIS"), "PIS", PIS),
             "cofins": imposto_com_grupo(pegar(imposto, "COFINS"), "COFINS", COFINS),
             "difal": opcional(pegar(imposto, "ICMSUFDest"), DIFAL),
+            "imposto_seletivo": opcional(pegar(imposto, "IS"), IMPOSTO_SELETIVO),
             "ibs_cbs": ibs_cbs(pegar(imposto, "IBSCBS")),
         },
         "devolucao": _devolucao(pegar(det, "impostoDevol")),
@@ -573,6 +587,7 @@ class ExtratorNFe(Extrator):
             "itens": [_item(det) for det in pegar(inf, "det", padrao=[])],
             "totais": {
                 **mapear(pegar(total, "ICMSTot"), TOTAIS_ICMS),
+                "imposto_seletivo": para_decimal(pegar(total, "ISTot", "vIS")),
                 "ibs_cbs": _totais_ibs_cbs(pegar(total, "IBSCBSTot")),
                 # Valor total da nota com IBS, CBS e Imposto Seletivo.
                 "valor_total_com_ibs_cbs": para_decimal(pegar(total, "vNFTot")),

@@ -287,6 +287,7 @@ def test_item_sem_fci_difal_e_devolucao(nfe):
     assert item["indicador_escala_relevante"] is None
     assert item["codigo_beneficio_fiscal"] is None
     assert item["impostos"]["ii"] is None
+    assert item["impostos"]["imposto_seletivo"] is None
     assert item["numero_fci"] is None
     assert item["impostos"]["difal"] is None
     assert item["devolucao"] is None
@@ -614,3 +615,27 @@ def test_tipo_nota_debito(nfe, fixture_xml):
     xml = fixture_xml("nfe/nfe_autorizada.xml").read_text(encoding="utf-8")
     xml = xml.replace("<indFinal>", "<tpNFDebito>01</tpNFDebito><indFinal>", 1)
     assert extrair(xml)["tipo_nota_debito"] == "01"
+
+
+def test_imposto_seletivo(nfe, fixture_xml):
+    assert nfe["totais"]["imposto_seletivo"] is None
+    xml = fixture_xml("nfe/nfe_autorizada.xml").read_text(encoding="utf-8")
+    seletivo = (
+        "<IS><CSTIS>000</CSTIS><cClassTribIS>000001</cClassTribIS><vBCIS>250.00</vBCIS>"
+        "<pIS>10.0000</pIS><uTrib>CX</uTrib><qTrib>10.0000</qTrib><vIS>25.00</vIS></IS>"
+    )
+    xml = xml.replace("<IBSCBS>", seletivo + "<IBSCBS>", 1)
+    xml = xml.replace("<IBSCBSTot>", "<ISTot><vIS>25.00</vIS></ISTot><IBSCBSTot>", 1)
+    nota = extrair(xml)
+    assert nota["itens"][0]["impostos"]["imposto_seletivo"] == {
+        "cst": "000",
+        "classificacao_tributaria": "000001",
+        "base_calculo": Decimal("250.00"),
+        "aliquota": Decimal("10"),
+        "aliquota_especifica": None,
+        "unidade_tributavel": "CX",
+        "quantidade_tributavel": Decimal("10"),
+        "valor": Decimal("25.00"),
+    }
+    assert nota["itens"][1]["impostos"]["imposto_seletivo"] is None
+    assert nota["totais"]["imposto_seletivo"] == Decimal("25.00")
