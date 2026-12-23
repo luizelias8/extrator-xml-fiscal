@@ -185,6 +185,7 @@ def test_sem_observacoes_e_autorizados(nfce, fixture_xml):
     adicionais = extrair(xml[:inicio] + xml[fim:])["informacoes_adicionais"]
     assert adicionais["observacoes_contribuinte"] == []
     assert adicionais["observacoes_fisco"] == []
+    assert adicionais["processos_referenciados"] == []
 
 
 def test_protocolo(nfe):
@@ -826,3 +827,20 @@ def test_exportacao(nfe, fixture_xml):
         "local_exportacao": "PORTO DE SANTOS",
         "local_despacho": None,
     }
+
+
+def test_processo_referenciado_e_municipio_ibs(nfe, fixture_xml):
+    assert nfe["codigo_municipio_fato_gerador_ibs"] is None
+    xml = fixture_xml("nfe/nfe_autorizada.xml").read_text(encoding="utf-8")
+    xml = xml.replace("<tpImp>", "<cMunFGIBS>3550308</cMunFGIBS><tpImp>", 1)
+    xml = xml.replace(
+        "</infAdic>",
+        "<procRef><nProc>0001234-56.2026.8.26.0100</nProc><indProc>1</indProc>"
+        "<tpAto>08</tpAto></procRef></infAdic>",
+        1,
+    )
+    nota = extrair(xml)
+    assert nota["codigo_municipio_fato_gerador_ibs"] == "3550308"
+    assert nota["informacoes_adicionais"]["processos_referenciados"] == [
+        {"numero": "0001234-56.2026.8.26.0100", "origem": "1", "tipo_ato": "08"}
+    ]

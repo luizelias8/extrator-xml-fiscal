@@ -36,6 +36,7 @@ IDE = {
     "tipo_operacao": "tpNF",
     "destino_operacao": "idDest",
     "codigo_municipio_fato_gerador": "cMunFG",
+    "codigo_municipio_fato_gerador_ibs": "cMunFGIBS",
     "tipo_impressao": "tpImp",
     "tipo_emissao": "tpEmis",
     "ambiente": "tpAmb",
@@ -481,6 +482,10 @@ def _local(dados: Any) -> dict | None:
     return {**mapear(dados, LOCAL), "endereco": mapear(dados, ENDERECO)}
 
 
+# Processo judicial ou administrativo referenciado (infAdic/procRef).
+PROCESSO_REFERENCIADO = {"numero": "nProc", "origem": "indProc", "tipo_ato": "tpAto"}
+
+
 def _observacoes(dados: Any, tag: str) -> list[dict]:
     """obsCont ou obsFisco: o nome do campo vem no atributo xCampo."""
     return [
@@ -497,6 +502,9 @@ def _informacoes_adicionais(dados: Any) -> dict | None:
         "fisco": pegar(dados, "infAdFisco"),
         "observacoes_contribuinte": _observacoes(dados, "obsCont"),
         "observacoes_fisco": _observacoes(dados, "obsFisco"),
+        "processos_referenciados": [
+            mapear(p, PROCESSO_REFERENCIADO) for p in pegar(dados, "procRef", padrao=[])
+        ],
     }
 
 
@@ -646,6 +654,7 @@ class ExtratorNFe(Extrator):
         "DI",
         "adi",
         "detExport",
+        "procRef",
     )
 
     def extrair(self, dados: dict[str, Any]) -> dict[str, Any]:
