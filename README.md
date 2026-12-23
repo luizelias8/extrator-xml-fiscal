@@ -262,6 +262,7 @@ Exemplo resumido de um item de NFC-e:
   "quantidade": "3.0000",
   "valor_unitario": "4.5000000000",
   "valor_total": "13.50",
+  "creditos_presumidos": [],
   "declaracoes_importacao": [],
   "exportacoes": [],
   "rastreabilidade": [],

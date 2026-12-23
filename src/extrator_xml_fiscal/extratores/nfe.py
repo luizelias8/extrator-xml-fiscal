@@ -33,6 +33,7 @@ IDE = {
     "natureza_operacao": "natOp",
     "emissao": data_hora("dhEmi"),
     "saida_entrada": data_hora("dhSaiEnt"),
+    "data_prevista_entrega": data("dPrevEntrega"),
     "tipo_operacao": "tpNF",
     "destino_operacao": "idDest",
     "codigo_municipio_fato_gerador": "cMunFG",
@@ -172,6 +173,16 @@ EXPORTACAO = {
     "local_exportacao": "xLocExporta",
     "local_despacho": "xLocDespacho",
 }
+
+# Crédito presumido (prod/gCred): até quatro por item.
+CREDITO_PRESUMIDO = {
+    "codigo": "cCredPresumido",
+    "percentual": decimal("pCredPresumido"),
+    "valor": decimal("vCredPresumido"),
+}
+
+# Intermediador da transação (infIntermed), como um marketplace.
+INTERMEDIADOR = {"cnpj": "CNPJ", "identificador": "idCadIntTran"}
 
 # Rastreabilidade (prod/rastro): um registro por lote do produto.
 RASTRO = {
@@ -554,6 +565,9 @@ def _item(det: dict) -> dict:
     return {
         "numero": pegar(det, "@nItem"),
         **mapear(prod, PRODUTO),
+        "creditos_presumidos": [
+            mapear(c, CREDITO_PRESUMIDO) for c in pegar(prod, "gCred", padrao=[])
+        ],
         "declaracoes_importacao": [
             _declaracao_importacao(di) for di in pegar(prod, "DI", padrao=[])
         ],
@@ -655,6 +669,7 @@ class ExtratorNFe(Extrator):
         "adi",
         "detExport",
         "procRef",
+        "gCred",
     )
 
     def extrair(self, dados: dict[str, Any]) -> dict[str, Any]:
@@ -691,6 +706,7 @@ class ExtratorNFe(Extrator):
             "cobranca": cobranca(pegar(inf, "cobr")),
             "pagamentos": [_pagamento(p) for p in pegar(pag, "detPag", padrao=[])],
             "troco": para_decimal(pegar(pag, "vTroco")),
+            "intermediador": opcional(pegar(inf, "infIntermed"), INTERMEDIADOR),
             "informacoes_adicionais": _informacoes_adicionais(pegar(inf, "infAdic")),
             "exportacao": opcional(pegar(inf, "exporta"), EXPORTACAO),
             "compra": opcional(

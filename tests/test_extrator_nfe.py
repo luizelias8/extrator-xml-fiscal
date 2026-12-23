@@ -289,6 +289,7 @@ def test_item_sem_fci_difal_e_devolucao(nfe):
     assert item["combustivel"] is None
     assert item["rastreabilidade"] == []
     assert item["declaracoes_importacao"] == []
+    assert item["creditos_presumidos"] == []
     assert item["exportacoes"] == []
     assert item["indicador_escala_relevante"] is None
     assert item["codigo_beneficio_fiscal"] is None
@@ -844,3 +845,35 @@ def test_processo_referenciado_e_municipio_ibs(nfe, fixture_xml):
     assert nota["informacoes_adicionais"]["processos_referenciados"] == [
         {"numero": "0001234-56.2026.8.26.0100", "origem": "1", "tipo_ato": "08"}
     ]
+
+
+def test_item_com_credito_presumido(fixture_xml):
+    item = _primeiro_item_com(
+        fixture_xml,
+        {
+            "<CFOP>6102": (
+                "<gCred><cCredPresumido>SP000001</cCredPresumido>"
+                "<pCredPresumido>2.0000</pCredPresumido>"
+                "<vCredPresumido>5.00</vCredPresumido></gCred>"
+            ),
+        },
+    )
+    assert item["creditos_presumidos"] == [
+        {"codigo": "SP000001", "percentual": Decimal("2"), "valor": Decimal("5.00")}
+    ]
+
+
+def test_intermediador_e_data_prevista_entrega(nfe, fixture_xml):
+    assert nfe["intermediador"] is None
+    assert nfe["data_prevista_entrega"] is None
+    xml = fixture_xml("nfe/nfe_autorizada.xml").read_text(encoding="utf-8")
+    xml = xml.replace("<tpNF>", "<dPrevEntrega>2026-12-10</dPrevEntrega><tpNF>", 1)
+    xml = xml.replace(
+        "</pag>",
+        "</pag><infIntermed><CNPJ>77888999000181</CNPJ>"
+        "<idCadIntTran>LOJA-FICTICIA</idCadIntTran></infIntermed>",
+        1,
+    )
+    nota = extrair(xml)
+    assert nota["data_prevista_entrega"] == date(2026, 12, 10)
+    assert nota["intermediador"] == {"cnpj": "77888999000181", "identificador": "LOJA-FICTICIA"}
